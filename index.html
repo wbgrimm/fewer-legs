@@ -86,8 +86,19 @@
   <div class="kicker" id="nightLabel" style="white-space:nowrap">Night 1</div>
 </header>
 
-<section>
+<section id="lede">
   <p class="dim" style="max-width:720px;margin-top:8px">The cup is on the floor. Tap anything in the kitchen. Some things are just as you left them, some aren’t. Find every clue, then decide what knocked it over.</p>
+</section>
+
+<section id="intro" hidden>
+  <div class="card intro">
+    <div class="kicker">Five nights · before you start</div>
+    <h2>The razor, and the rule that pushes back</h2>
+    <p>Occam’s razor: when two stories fit the clues, start with the one that needs the fewest legs, the fewest extra assumptions.</p>
+    <p>Hickam’s dictum is the counterweight. It comes from medicine: a patient can have more than one illness at the same time. Doctors who insist on a single cause can miss the second one. Sometimes two things really did happen.</p>
+    <p>Each night, something knocks your cup off the counter. Search the kitchen, find every clue, then decide: was it one thing, or two? On a two-cause night, no single story covers every clue without adding legs.</p>
+    <button class="btn" id="startBtn" style="align-self:flex-start">Start night 1</button>
+  </div>
 </section>
 
 <div class="sceneWrap" id="sceneWrap">
@@ -142,16 +153,7 @@
   </div>
 </section>
 
-<section id="intro" hidden>
-  <div class="card intro">
-    <div class="kicker">Five nights · before you start</div>
-    <h2>The razor, and the rule that pushes back</h2>
-    <p>Occam’s razor: when two stories fit the clues, start with the one that needs the fewest legs, the fewest extra assumptions.</p>
-    <p>Hickam’s dictum is the counterweight. It comes from medicine: a patient can have more than one illness at the same time. Doctors who insist on a single cause can miss the second one. Sometimes two things really did happen.</p>
-    <p>Each night, something knocks your cup off the counter. Search the kitchen, find every clue, then decide: was it one thing, or two? On a two-cause night, no single story covers every clue without adding legs.</p>
-    <button class="btn" id="startBtn" style="align-self:flex-start">Start night 1</button>
-  </div>
-</section>
+
 
 <section id="review" hidden>
   <div class="card">
@@ -400,7 +402,7 @@ function updatePanel(){
 
 /* ================= review + reveal ================= */
 function show(which){
-  ["intro","panel","review","reveal","end"].forEach(k=>$(k).hidden=which!==k); $("hud").hidden=which!=="panel";
+  ["intro","panel","review","reveal","end"].forEach(k=>$(k).hidden=which!==k); $("lede").hidden=which==="intro"; $("hud").hidden=which!=="panel";
   $("sceneWrap").style.opacity=which==="panel"?1:.35; $("sceneWrap").style.pointerEvents=which==="panel"?"auto":"none";
 }
 $("reviewBtn").onclick=()=>{
@@ -449,7 +451,7 @@ function reveal(choice){
   $("tally").textContent="So far: you "+S.tally.you+" of "+S.tally.played+" · the razor "+S.tally.razor+" of "+S.tally.played;
   show("reveal"); $("reveal").scrollIntoView({behavior:"smooth",block:"start"});
 }
-show("intro");
+show("intro"); $("nightLabel").textContent="5 nights";
 </script>
 </body>
 </html>
