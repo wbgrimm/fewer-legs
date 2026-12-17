@@ -28,7 +28,7 @@
 
   /* ---------- the kitchen ---------- */
   .sceneWrap{position:relative;margin:16px 0 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-color:#444 transparent;border-top:1px solid #222;border-bottom:1px solid #222;transition:opacity .3s}
-  .scene{position:relative;width:100%;min-width:980px;max-width:1200px;margin:0 auto;aspect-ratio:1200/560}
+  .scene{position:relative;width:100%;min-width:860px;max-width:1200px;margin:0 auto;aspect-ratio:1200/560}
   .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   .scene svg *{vector-effect:non-scaling-stroke}
   .hintScroll{display:none;font-size:13px;margin-top:8px}
@@ -40,7 +40,7 @@
   @keyframes ping{0%{opacity:.7;transform:scale(.6)}80%,100%{opacity:0;transform:scale(1.5)}}
   .spot.found i{background:var(--fg)} .spot.found i::after,.spot.empty i::after{animation:none}
   .spot.empty i{border-style:dashed;opacity:.45}
-  .spot .tip{position:absolute;left:50%;top:44px;transform:translateX(-50%);white-space:nowrap;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);pointer-events:none}
+  .spot .tip{position:absolute;left:50%;top:42px;transform:translateX(-50%);white-space:nowrap;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);background:var(--bg);padding:1px 5px;pointer-events:none}
 
   /* ---------- notebook ---------- */
   .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:18px;padding-bottom:28px}
@@ -73,6 +73,12 @@
   .tally b{font-size:20px;display:block}
   .hit{color:var(--fg)} .miss{color:var(--accent)}
   footer{padding:10px 18px 30px;font-size:12px;color:var(--dim)}
+  body{padding-bottom:150px}
+  .hud{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(11,11,11,.97);border-top:1.5px solid #333;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .hudIn{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
+  .hud .latest{grid-column:1/-1;min-height:0;padding:8px 12px}
+  .hud .latest p{font-size:16px!important}
+  @media (min-width:820px){.hud .latest{grid-column:1/2}.hudIn{grid-template-columns:minmax(0,1fr) auto auto}}
   [hidden]{display:none!important}
   @media (prefers-reduced-motion: reduce){.spot i::after{animation:none}.sceneWrap{transition:none}}
 </style>
@@ -87,7 +93,7 @@
 </header>
 
 <section id="intro">
-  <p class="dim" style="max-width:720px;margin-top:8px">The cup is on the floor. Tap around the kitchen to look for clues. Some spots hold something, most don’t. When you’ve found every clue, review your notes and decide what knocked it over. No odds until you commit.</p>
+  <p class="dim" style="max-width:720px;margin-top:8px">The cup is on the floor. Tap the circles to look around. Find every clue, then decide what knocked it over. No odds until you commit.</p>
 </section>
 
 <div class="sceneWrap" id="sceneWrap">
@@ -144,13 +150,9 @@
 <section><p class="hintScroll dim">← drag the kitchen sideways to see all of it →</p></section>
 
 <section class="panel" id="panel">
-  <div style="display:flex;flex-direction:column;gap:14px">
-    <div class="status"><span class="count" id="count">0 of 0 clues found</span><span class="dots" id="dots"></span></div>
-    <div class="latest nothing" id="latest" aria-live="polite"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn" id="reviewBtn" disabled>Review clues</button>
-      <button class="btn" id="rerollBtn">New night</button>
-    </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <p class="dim">Every circle is a place to look. Filled means you found a clue there; dashed means nothing unusual. The counter at the bottom tells you how many clues tonight holds.</p>
+    <button class="btn" id="rerollBtn" style="align-self:flex-start">New night</button>
   </div>
   <div class="notebook">
     <div class="kicker">Notebook</div>
@@ -190,6 +192,11 @@
   </div>
 </section>
 
+<div class="hud" id="hud"><div class="hudIn">
+  <div class="latest nothing" id="latest" aria-live="polite"></div>
+  <div class="status"><span class="count" id="count">0 of 0 clues found</span><span class="dots" id="dots"></span></div>
+  <button class="btn" id="reviewBtn" disabled>Review clues</button>
+</div></div>
 <footer>Don’t Draw Legs on a Snake · Will Bull · Info Design · FA26 · odds are made up, for illustration.</footer>
 
 <script>
@@ -239,7 +246,7 @@ function newNight(){
   $("nightLabel").textContent="Night "+S.night;
   drawSpots(); updatePanel();
   $("latest").className="latest nothing";
-  $("latest").innerHTML='<span class="kicker">Tap a circle</span><p class="dim">Twelve spots to check. Tonight, '+S.active.size+' of them hold a clue.</p>';
+  $("latest").innerHTML='<span class="kicker">Tap a circle</span><p class="dim">Twelve spots. Tonight, '+S.active.size+' of them hold a clue.</p>';
   show("panel");
 }
 
@@ -276,7 +283,7 @@ function updatePanel(){
 
 /* ---------------- review + reveal ---------------- */
 function show(which){
-  $("panel").hidden=which!=="panel"; $("review").hidden=which!=="review"; $("reveal").hidden=which!=="reveal";
+  $("panel").hidden=which!=="panel"; $("review").hidden=which!=="review"; $("reveal").hidden=which!=="reveal"; $("hud").hidden=which!=="panel";
   $("sceneWrap").style.opacity=which==="panel"?1:.35; $("sceneWrap").style.pointerEvents=which==="panel"?"auto":"none";
 }
 $("reviewBtn").onclick=()=>{
