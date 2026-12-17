@@ -64,16 +64,12 @@
   .card{border:1.5px solid var(--fg);padding:20px 18px;display:flex;flex-direction:column;gap:14px;margin:18px auto 28px}
   .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   @media (max-width:520px){.choices{grid-template-columns:1fr}}
-  .legrow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid #2a2a2a}
-  .legrow .who{font-weight:600}
+  .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  @media (max-width:520px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .cell{border:1px solid #333;padding:10px;display:flex;flex-direction:column;gap:6px}
+  .cell.pick{border:2px solid var(--fg)}
+  .cell small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
   .legs{display:flex;gap:3px;align-items:center;min-height:18px;flex-wrap:wrap}
-  .legs small{color:var(--dim);font-size:13px;width:100%}
-  .odds{display:flex;flex-direction:column;gap:6px}
-  .odds div{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;font-size:14px}
-  .odds i{display:block;height:6px;background:var(--fg)}
-  .odds .track{background:#222;height:6px}
-  .tally{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
-  .tally b{font-size:20px;display:block}
   .hit-ok{color:var(--fg)} .miss{color:var(--accent)}
   footer{padding:10px 18px 30px;font-size:12px;color:var(--dim)}
   [hidden]{display:none!important}
@@ -158,22 +154,18 @@
 
 <section id="reveal" hidden>
   <div class="card">
-    <div class="kicker" id="revKicker">What happened</div>
+    <div class="kicker" id="revKicker">Night 1</div>
     <h2 id="revHead"></h2>
     <p id="revText"></p>
-    <p id="revPick" style="font-weight:600"></p>
     <div>
-      <div class="kicker" style="margin-bottom:6px">Count the legs · every clue a story can’t explain is a leg</div>
-      <div id="legRows"></div>
-      <p id="razorLine" style="margin-top:10px"></p>
+      <div class="kicker" style="margin-bottom:8px">Legs, from your clues</div>
+      <div class="strip" id="legRows"></div>
+      <p id="razorLine" style="margin-top:10px" hidden></p>
     </div>
-    <div>
-      <div class="kicker" style="margin-bottom:8px">The real odds · out of 1,000 nights with this exact kitchen</div>
-      <div class="odds" id="odds"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span class="dim" id="tally"></span>
+      <button class="btn" id="nextNight">Next night</button>
     </div>
-    <div class="tally" id="tally"></div>
-    <p class="dim">The razor tells you where to look first. Usually it’s right. Play enough nights and you’ll watch it miss.</p>
-    <button class="btn" id="nextNight" style="align-self:flex-start">Next night</button>
   </div>
 </section>
 
@@ -371,23 +363,20 @@ $("nextNight").onclick=()=>{newNight();window.scrollTo({top:0,behavior:"smooth"}
 
 const LEG='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 1v9M5 10l-4 5M5 10l4 5" stroke="#ff5a4e" stroke-width="2" fill="none"/></svg>';
 function reveal(choice){
-  const truth=S.truth, legs={}, why={};
-  STORIES.forEach(k=>{const bad=S.found.filter(s=>s.L[k]<MISS);legs[k]=BASE[k]+bad.length;why[k]=bad.map(s=>s.tip);});
+  const truth=S.truth, legs={};
+  STORIES.forEach(k=>legs[k]=BASE[k]+S.found.filter(s=>s.L[k]<MISS).length);
   const min=Math.min(...STORIES.map(k=>legs[k])), razor=STORIES.filter(k=>legs[k]===min);
-  const w={};STORIES.forEach(k=>{let p=PRIOR[k];SPOTS.forEach(s=>{p*=S.active.has(s.id)?s.L[k]:(1-s.L[k]);});w[k]=p;});
-  const tot=STORIES.reduce((a,k)=>a+w[k],0),odds={};STORIES.forEach(k=>odds[k]=Math.round(1000*w[k]/tot));
-  const top=STORIES.reduce((a,k)=>odds[k]>odds[a]?k:a,"cat");odds[top]+=1000-STORIES.reduce((a,k)=>a+odds[k],0);
   const youRight=choice===truth, razorRight=razor.length===1&&razor[0]===truth;
   S.tally.played++; if(youRight)S.tally.you++; if(razorRight)S.tally.razor++;
-  $("revKicker").textContent="Night "+S.night+" · what happened";
-  $("revHead").textContent=TRUTH[truth][0]; $("revText").textContent=TRUTH[truth][1];
-  $("revPick").innerHTML='You said: '+NAME[choice].toLowerCase()+'. <span class="'+(youRight?"hit-ok":"miss")+'">'+(youRight?"Right.":"Not this time.")+'</span>';
-  $("legRows").innerHTML=STORIES.map(k=>'<div class="legrow"><span class="who">'+SHORT[k]+'</span><span class="legs">'+LEG.repeat(legs[k])+'<small>'+(BASE[k]>1?"starts with 2 legs (two causes)":"starts with 1 leg")+(why[k].length?" · can’t explain: "+why[k].join(", "):"")+'</small></span></div>').join("");
-  $("razorLine").innerHTML=razor.length===1
-    ?'The razor picks <b>'+SHORT[razor[0]].toLowerCase()+'</b> ('+min+' leg'+(min===1?'':'s')+'). <span class="'+(razorRight?"hit-ok":"miss")+'">'+(razorRight?"It was right.":"It missed tonight.")+'</span>'
-    :'A tie at '+min+' legs: '+razor.map(k=>SHORT[k].toLowerCase()).join(" and ")+'. The razor can’t break it, so the evidence has to.';
-  $("odds").innerHTML=STORIES.map(k=>'<div><span>'+SHORT[k]+'</span><span class="track"><i style="width:'+(odds[k]/10)+'%"></i></span><span style="text-align:right">'+odds[k]+'</span></div>').join("");
-  $("tally").innerHTML='<span><b>'+S.tally.played+'</b>nights</span><span><b>'+S.tally.you+'</b>you were right</span><span><b>'+S.tally.razor+'</b>the razor was right</span>';
+  $("revKicker").textContent="Night "+S.night;
+  $("revHead").innerHTML=TRUTH[truth][0]+' <span class="'+(youRight?"hit-ok":"miss")+'">'+(youRight?"You called it.":"You said "+NAME[choice].toLowerCase()+".")+'</span>';
+  $("revText").textContent=TRUTH[truth][1].replace(/^It was [^.]+\.\s*/,"");
+  $("legRows").innerHTML=STORIES.map(k=>'<div class="cell'+(razor.length===1&&razor[0]===k?' pick':'')+'"><span style="font-weight:600">'+SHORT[k]+'</span><span class="legs">'+LEG.repeat(legs[k])+'</span>'+(razor.length===1&&razor[0]===k?'<small>razor’s pick</small>':'')+'</div>').join("");
+  const rl=$("razorLine");
+  if(razor.length>1){rl.hidden=false;rl.textContent="A tie at "+min+" legs: "+razor.map(k=>SHORT[k].toLowerCase()).join(" and ")+". The razor couldn’t choose. Only the evidence could.";}
+  else if(!razorRight){rl.hidden=false;rl.innerHTML='<span class="miss">The razor picked '+SHORT[razor[0]].toLowerCase()+' and missed.</span> Fewest legs is where to start looking, not a guarantee.';}
+  else rl.hidden=true;
+  $("tally").textContent="So far: you "+S.tally.you+" of "+S.tally.played+" · the razor "+S.tally.razor+" of "+S.tally.played;
   show("reveal"); $("reveal").scrollIntoView({behavior:"smooth",block:"start"});
 }
 newNight();
