@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>3:07 a.m. · Search the Kitchen</title>
-<meta name="description" content="The digital layer of Don’t Draw Legs on a Snake: search the kitchen, note the clues, and decide what knocked the cup over.">
+<meta name="description" content="The digital layer of Don’t Draw Legs on a Snake: search the kitchen, notice what’s off, and decide what knocked the cup over.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
   :root{--bg:#0b0b0b;--fg:#f4f4f1;--dim:#8c8c86;--accent:#ff5a4e}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Jost",system-ui,sans-serif}
-  body{min-height:100svh}
+  body{min-height:100svh;padding-bottom:150px}
   header,section,footer{max-width:1100px;margin:0 auto;padding:0 18px}
   header{padding-top:20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
   h1{font-size:clamp(26px,6vw,40px);font-weight:700;margin:0;letter-spacing:-.01em}
@@ -24,38 +24,41 @@
   .btn{background:none;border:1.5px solid var(--fg);min-height:48px;padding:10px 18px;font-size:16px;font-weight:500}
   .btn:hover:not(:disabled){background:var(--fg);color:var(--bg)}
   .btn:disabled{opacity:.35;cursor:not-allowed}
-  .btn:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .btn:focus-visible,.hit:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
   /* ---------- the kitchen ---------- */
   .sceneWrap{position:relative;margin:16px 0 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-color:#444 transparent;border-top:1px solid #222;border-bottom:1px solid #222;transition:opacity .3s}
   .scene{position:relative;width:100%;min-width:860px;max-width:1200px;margin:0 auto;aspect-ratio:1200/560}
-  .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block;stroke:#f4f4f1;fill:none;stroke-linejoin:miter;stroke-linecap:butt}
   .scene svg *{vector-effect:non-scaling-stroke}
+  .o{stroke-width:3}      /* outer border of an object */
+  .m{stroke-width:1.8}    /* parts */
+  .d{stroke-width:1}      /* detail */
+  .f{fill:#f4f4f1;stroke:none}
   .hintScroll{display:none;font-size:13px;margin-top:8px}
   @media (max-width:1000px){.hintScroll{display:block}}
-  .spot{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:0;background:none;padding:0;border-radius:50%}
-  .spot i{position:absolute;inset:14px;border:2px solid var(--fg);border-radius:50%;background:var(--bg)}
-  .spot i::after{content:"";position:absolute;inset:-8px;border:1px solid var(--fg);border-radius:50%;opacity:0;animation:ping 2.4s ease-out infinite}
-  .spot:nth-of-type(3n) i::after{animation-delay:.8s} .spot:nth-of-type(3n+1) i::after{animation-delay:1.6s}
-  @keyframes ping{0%{opacity:.7;transform:scale(.6)}80%,100%{opacity:0;transform:scale(1.5)}}
-  .spot.found i{background:var(--fg)} .spot.found i::after,.spot.empty i::after{animation:none}
-  .spot.empty i{border-style:dashed;opacity:.45}
-  .spot .tip{position:absolute;left:50%;top:42px;transform:translateX(-50%);white-space:nowrap;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);background:var(--bg);padding:1px 5px;pointer-events:none}
+  .hit{position:absolute;border:0;background:transparent;padding:0}
+  @media (hover:hover){.hit:hover{outline:1px dashed rgba(244,244,241,.28);outline-offset:-1px}}
 
-  /* ---------- notebook ---------- */
+  /* ---------- panel + hud ---------- */
   .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:18px;padding-bottom:28px}
   @media (min-width:820px){.panel{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
-  .status{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .count{font-size:18px;font-weight:600}
+  .status{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .dots{display:flex;gap:6px}
-  .dots b{width:12px;height:12px;border:1.5px solid var(--fg);border-radius:50%}
+  .dots b{width:12px;height:12px;border:1.5px solid var(--fg)}
   .dots b.on{background:var(--fg)}
-  .latest{border:1.5px solid var(--fg);padding:14px 16px;min-height:86px;display:flex;flex-direction:column;gap:4px}
+  .latest{border:1.5px solid var(--fg);padding:8px 12px;display:flex;flex-direction:column;gap:2px}
   .latest.nothing{border-style:dashed;border-color:#555}
+  .latest p{font-size:16px}
   .notebook{border-left:1.5px solid #333;padding-left:16px;display:flex;flex-direction:column;gap:10px}
   .notebook ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
   .notebook li{line-height:1.4}
   .notebook li span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .hud{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(11,11,11,.97);border-top:1.5px solid #333;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .hudIn{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
+  .hud .latest{grid-column:1/-1}
+  @media (min-width:820px){.hud .latest{grid-column:1/2}.hudIn{grid-template-columns:minmax(0,1fr) auto auto}}
 
   /* ---------- review + reveal ---------- */
   .card{border:1.5px solid var(--fg);padding:20px 18px;display:flex;flex-direction:column;gap:14px;margin:18px auto 28px}
@@ -71,16 +74,10 @@
   .odds .track{background:#222;height:6px}
   .tally{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
   .tally b{font-size:20px;display:block}
-  .hit{color:var(--fg)} .miss{color:var(--accent)}
+  .hit-ok{color:var(--fg)} .miss{color:var(--accent)}
   footer{padding:10px 18px 30px;font-size:12px;color:var(--dim)}
-  body{padding-bottom:150px}
-  .hud{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(11,11,11,.97);border-top:1.5px solid #333;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
-  .hudIn{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
-  .hud .latest{grid-column:1/-1;min-height:0;padding:8px 12px}
-  .hud .latest p{font-size:16px!important}
-  @media (min-width:820px){.hud .latest{grid-column:1/2}.hudIn{grid-template-columns:minmax(0,1fr) auto auto}}
   [hidden]{display:none!important}
-  @media (prefers-reduced-motion: reduce){.spot i::after{animation:none}.sceneWrap{transition:none}}
+  @media (prefers-reduced-motion: reduce){.sceneWrap{transition:none}}
 </style>
 </head>
 <body>
@@ -92,66 +89,54 @@
   <div class="kicker" id="nightLabel">Night 1</div>
 </header>
 
-<section id="intro">
-  <p class="dim" style="max-width:720px;margin-top:8px">The cup is on the floor. Tap the circles to look around. Find every clue, then decide what knocked it over. No odds until you commit.</p>
+<section>
+  <p class="dim" style="max-width:720px;margin-top:8px">The cup is on the floor. Tap anything in the kitchen. Some things are just as you left them, some aren’t. Find every clue, then decide what knocked it over.</p>
 </section>
 
 <div class="sceneWrap" id="sceneWrap">
   <div class="scene" id="scene">
-    <svg viewBox="0 0 1200 560" fill="none" stroke="#f4f4f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A line drawing of a kitchen at night">
-      <!-- floor + baseboard -->
-      <path d="M0 500H1200"/><path d="M0 512H1200" opacity=".35"/>
-      <!-- back door -->
-      <rect x="40" y="160" width="130" height="340"/><rect x="58" y="182" width="94" height="110" opacity=".6"/><path d="M105 182V292M58 237H152" opacity=".6"/>
-      <circle cx="150" cy="340" r="6"/>
-      <!-- doormat -->
-      <path d="M32 510 L182 510 L176 524 L38 524 Z" opacity=".8"/><path d="M50 517H165" stroke-dasharray="3 5" opacity=".5"/>
-      <!-- window -->
-      <rect x="220" y="110" width="190" height="170"/><path d="M315 110V280M220 195H410"/><path d="M212 280H418"/>
-      <!-- street outside: lamp + car -->
-      <path d="M250 180V130M250 130H264M264 130v6" opacity=".5"/>
-      <path d="M278 176c4-10 10-14 22-14h20c12 0 18 4 24 14h10v12H272v-12z" opacity=".55"/><circle cx="290" cy="190" r="4" opacity=".55"/><circle cx="338" cy="190" r="4" opacity=".55"/>
-      <!-- screen corner -->
-      <path d="M372 236l30 34M384 232l22 26" opacity=".45"/>
-      <!-- counter -->
-      <path d="M200 330H820"/><path d="M200 342H820"/>
-      <rect x="205" y="342" width="610" height="158"/><path d="M357 342V500M510 342V500M662 342V500"/>
-      <path d="M340 410v20M372 410v20M494 410v20M526 410v20M646 410v20M678 410v20" opacity=".7"/>
-      <!-- laptop spot: charger cable -->
-      <path d="M258 330c10-8 30-6 44-2s34 4 44-2" opacity=".85"/><rect x="246" y="322" width="16" height="8" rx="2"/>
-      <!-- cat hair tufts -->
-      <path d="M455 328c3-5 6-5 8 0M466 327c2-4 5-4 7 0M478 328c3-5 6-5 8 0" opacity=".85"/>
-      <!-- treat jar -->
-      <rect x="544" y="282" width="34" height="48" rx="6"/><path d="M548 282c0-8 26-8 26 0"/><path d="M552 300h18" opacity=".5"/>
+    <svg viewBox="0 0 1200 560" role="img" aria-label="A line drawing of a kitchen at night">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#f4f4f1" stop-opacity=".55"/><stop offset="1" stop-color="#f4f4f1" stop-opacity="0"/></radialGradient>
+      </defs>
+      <!-- ===== static room ===== -->
+      <path class="o" d="M0 500H1200"/><path class="d" d="M0 512H1200" opacity=".4"/>
+      <!-- window frame, sill, mullions -->
+      <rect class="o" x="220" y="110" width="190" height="170"/><path class="m" d="M315 110V280M220 195H410"/><rect class="o" x="210" y="280" width="210" height="8"/>
+      <!-- street: lamp + parked car -->
+      <path class="d" d="M248 192V128H266V134" opacity=".7"/>
+      <path class="m" d="M272 188V176H282L292 162H330L342 176H354V188Z" opacity=".8"/><path class="d" d="M296 176V166M326 176V166" opacity=".6"/><circle class="d" cx="290" cy="190" r="4"/><circle class="d" cx="338" cy="190" r="4"/>
+      <!-- outlet on the backsplash -->
+      <rect class="d" x="382" y="298" width="12" height="16"/><path class="d" d="M386 303V306M390 303V306"/>
+      <!-- counter + cabinets -->
+      <rect class="o" x="200" y="326" width="620" height="16"/>
+      <rect class="o" x="205" y="342" width="610" height="158"/><path class="m" d="M357 342V500M510 342V500M662 342V500"/>
+      <path class="d" d="M340 410V430M372 410V430M494 410V430M526 410V430M646 410V430M678 410V430"/>
       <!-- upper cabinets -->
-      <rect x="440" y="70" width="210" height="140"/><path d="M545 70V210"/><path d="M530 186v12M560 186v12"/>
-      <!-- picture frame -->
-      <g transform="rotate(4 735 160)"><rect x="690" y="110" width="90" height="100"/><rect x="702" y="122" width="66" height="76" opacity=".5"/><path d="M710 186l16-22 14 14 10-10 12 18" opacity=".5"/></g>
-      <!-- shelf with jars -->
-      <path d="M560 240H800"/><path d="M575 240l-4 14M785 240l4 14" opacity=".6"/>
-      <rect x="610" y="212" width="16" height="28" rx="3"/><rect x="636" y="216" width="16" height="24" rx="3"/>
-      <rect x="682" y="214" width="16" height="26" rx="3"/><rect x="724" y="216" width="16" height="24" rx="3"/>
-      <!-- the cup: shards on the floor -->
-      <path d="M760 494l12-8 6 10zM788 496l10-12 8 14zM744 498l8-5 3 6z"/><path d="M770 470c4 6 2 12-2 16" opacity=".4" stroke-dasharray="2 4"/>
-      <!-- spilled water -->
-      <path d="M640 506c30-6 80-6 110 0s20 10-30 10-110 0-80-10z" opacity=".5"/>
+      <rect class="o" x="440" y="70" width="210" height="140"/><path class="m" d="M545 70V210"/><path class="d" d="M530 186V198M560 186V198"/>
+      <!-- shelf -->
+      <path class="o" d="M560 240H800"/><path class="d" d="M575 240L571 254M785 240L789 254"/>
+      <!-- the cup: shards + puddle -->
+      <path class="m" d="M760 494L772 486L778 496ZM788 496L798 484L806 498ZM744 498L752 493L755 499Z"/>
+      <path class="d" d="M640 506C670 500 720 500 750 506S770 516 720 516S610 516 640 506Z" opacity=".7"/>
       <!-- fridge -->
-      <rect x="840" y="100" width="130" height="400" rx="6"/><path d="M840 230H970"/><path d="M955 150v50M955 260v80"/>
-      <!-- table + phone -->
-      <path d="M990 380H1110"/><path d="M1000 380V500M1100 380V500"/><path d="M996 392H1104" opacity=".5"/>
-      <rect x="1030" y="370" width="26" height="10" rx="2"/>
-      <!-- cat bowl under table -->
-      <path d="M1030 500c0-10 30-10 30 0"/>
-      <!-- hallway + bedroom door -->
-      <path d="M1130 100V500"/><rect x="1140" y="160" width="60" height="340" opacity=".9"/><circle cx="1150" cy="340" r="4"/>
+      <rect class="o" x="840" y="100" width="130" height="400"/><path class="m" d="M840 230H970"/><rect class="d" x="951" y="150" width="6" height="50"/><rect class="d" x="951" y="260" width="6" height="80"/>
+      <!-- table + bowl -->
+      <rect class="o" x="985" y="376" width="130" height="8"/><path class="o" d="M1000 384V500M1100 384V500"/><path class="d" d="M992 396H1108"/>
+      <path class="o" d="M1028 500L1032 488H1062L1066 500"/>
+      <!-- hallway wall -->
+      <path class="m" d="M1130 100V500"/>
+      <!-- ===== the 12 spots (drawn by script) ===== -->
+      <g id="spots"></g>
     </svg>
+    <div id="hits"></div>
   </div>
 </div>
 <section><p class="hintScroll dim">← drag the kitchen sideways to see all of it →</p></section>
 
 <section class="panel" id="panel">
   <div style="display:flex;flex-direction:column;gap:12px">
-    <p class="dim">Every circle is a place to look. Filled means you found a clue there; dashed means nothing unusual. The counter at the bottom tells you how many clues tonight holds.</p>
+    <p class="dim">No markers. Look for anything that isn’t how you’d leave a kitchen at night, then tap it. The counter at the bottom tells you how many clues tonight holds.</p>
     <button class="btn" id="rerollBtn" style="align-self:flex-start">New night</button>
   </div>
   <div class="notebook">
@@ -197,83 +182,167 @@
   <div class="status"><span class="count" id="count">0 of 0 clues found</span><span class="dots" id="dots"></span></div>
   <button class="btn" id="reviewBtn" disabled>Review clues</button>
 </div></div>
+
 <footer>Don’t Draw Legs on a Snake · Will Bull · Info Design · FA26 · odds are made up, for illustration.</footer>
 
 <script>
-/* ---------------- model ---------------- */
+/* ================= model ================= */
 const STORIES=["cat","quake","burglar","combo"];
 const NAME={cat:"The cat",quake:"An earthquake",burglar:"A burglar",combo:"Quake + cat"};
 const SHORT={cat:"Cat",quake:"Quake",burglar:"Burglar",combo:"Quake + cat"};
-const BASE={cat:1,quake:1,burglar:1,combo:2};          // legs each story needs before any clue
-const PRIOR={cat:.55,quake:.15,burglar:.15,combo:.15};  // how often each happens (illustrative)
+const BASE={cat:1,quake:1,burglar:1,combo:2};
+const PRIOR={cat:.55,quake:.15,burglar:.15,combo:.15};
 const TRUTH={
   cat:["It was the cat.","The cat was up, jumped on the counter and swept the cup off with its tail."],
   quake:["It was an earthquake.","A small tremor rattled the kitchen and walked the cup off the edge."],
   burglar:["It was a burglar.","Someone came in, took what they wanted, and bumped the cup on the way out."],
   combo:["It was both.","A tremor nudged the cup to the edge, and the cat finished the job. Hickam’s dictum: sometimes it really is two things."]
 };
-// L = chance the clue shows up if that story is true. A found clue with L < 0.2 for a story is one that story can’t explain: a leg.
-const SPOTS=[
- {id:"door",   x:150, y:340, tip:"back door",   yes:"The back door is unlocked.",                         no:"The back door is locked.",              L:{cat:.10,quake:.10,burglar:.85,combo:.10}},
- {id:"mat",    x:105, y:517, tip:"doormat",     yes:"A muddy shoe print on the mat.",                    no:"The mat is clean.",                     L:{cat:.10,quake:.10,burglar:.50,combo:.10}},
- {id:"street", x:310, y:160, tip:"outside",     yes:"A car alarm went off outside around 3:05.",         no:"A quiet street.",                       L:{cat:.20,quake:.20,burglar:.25,combo:.20}},
- {id:"screen", x:388, y:250, tip:"window",      yes:"The window screen is pushed in.",                   no:"Window shut, screen intact.",           L:{cat:.03,quake:.05,burglar:.45,combo:.03}},
- {id:"laptop", x:300, y:314, tip:"laptop spot", yes:"The laptop is gone. Only the charger is left.",     no:"The laptop is on its charger.",         L:{cat:.02,quake:.02,burglar:.60,combo:.02}},
- {id:"hair",   x:470, y:312, tip:"counter",     yes:"Fresh cat hair on the counter, right by the edge.", no:"The counter is clean.",                  L:{cat:.70,quake:.10,burglar:.10,combo:.60}},
- {id:"treats", x:561, y:266, tip:"treat jar",   yes:"The cat-treat jar lid is knocked off.",             no:"The treat jar is closed.",              L:{cat:.45,quake:.10,burglar:.05,combo:.40}},
- {id:"shelf",  x:690, y:196, tip:"shelf",       yes:"Two spice jars have tipped over on the shelf.",     no:"The spice jars are standing in a row.", L:{cat:.20,quake:.65,burglar:.10,combo:.65}},
- {id:"frame",  x:735, y:94,  tip:"picture",     yes:"The picture frame is hanging crooked.",             no:"The frame hangs straight.",             L:{cat:.08,quake:.70,burglar:.15,combo:.70}},
- {id:"paws",   x:690, y:528, tip:"floor",       yes:"Paw prints in the spilled water.",                  no:"Water and shards. No prints.",          L:{cat:.80,quake:.05,burglar:.10,combo:.80}},
- {id:"phone",  x:1043,y:352, tip:"phone",       yes:"Quake alert on your phone: M3.1 at 3:06 a.m.",      no:"No alerts. Just the time: 3:07.",       L:{cat:.03,quake:.90,burglar:.03,combo:.90}},
- {id:"bedroom",x:1170,y:300, tip:"bedroom",     yes:"The bedroom door is shut. The cat was in there all night.", no:"The bedroom door is open.",     L:{cat:.03,quake:.30,burglar:.30,combo:.03}}
-];
 const MISS=0.2;
-const LEG='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 1v9M5 10l-4 5M5 10l4 5" stroke="#ff5a4e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 
-/* ---------------- state ---------------- */
+/* ================= drawing helpers ================= */
+const R=(c,x,y,w,h,extra="")=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" ${extra}/>`;
+const P=(c,d,extra="")=>`<path class="${c}" d="${d}" ${extra}/>`;
+const C=(c,x,y,r,extra="")=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}" ${extra}/>`;
+const paw=(x,y,s=1)=>C("f",x,y,3.2*s)+C("f",x-4.5*s,y-5*s,1.5*s)+C("f",x-1.5*s,y-7*s,1.5*s)+C("f",x+1.5*s,y-7*s,1.5*s)+C("f",x+4.5*s,y-5*s,1.5*s);
+function grid(x0,y0,x1,y1,step,bend){ // the window screen; bend pushes the lower-right corner in
+  let s="";
+  for(let x=x0+step;x<x1;x+=step){const k=bend*Math.max(0,(x-x0)/(x1-x0)-.5)*2;s+=P("d",`M${x} ${y0}Q${x-k*10} ${(y0+y1)/2} ${x-k*16} ${y1-k*6}`,'opacity=".55"');}
+  for(let y=y0+step;y<y1;y+=step){const k=bend*Math.max(0,(y-y0)/(y1-y0)-.5)*2;s+=P("d",`M${x0} ${y}Q${(x0+x1)/2} ${y-k*8} ${x1-k*16} ${y-k*10}`,'opacity=".55"');}
+  return s;
+}
+function frame(deg){return `<g transform="rotate(${deg} 735 160)">`+R("o",690,110,90,100)+R("d",702,122,66,76)+P("d","M710 186L726 164L740 178L750 168L762 186")+`</g>`+P("d",`M735 96L${693+deg*1.2} ${110+deg*.2}M735 96L${777+deg*1.2} ${110-deg*1.3}`)+C("f",735,96,2);}
+
+/* ================= the 12 spots =================
+   each: tap box (scene coords), what you say when it's normal / a clue,
+   how often it shows up under each story (L), and three drawings: normal, bold, subtle */
+const SPOTS=[
+ {id:"door",tip:"back door",hit:[34,150,146,356],
+  no:"The back door’s shut and bolted.", yes:"The back door is open a crack. The bolt’s been turned.",
+  L:{cat:.10,quake:.10,burglar:.85,combo:.10},
+  normal:()=>R("o",40,160,130,340)+R("d",58,182,94,110)+P("d","M105 182V292M58 237H152")+C("m",158,340,5)+R("d",150,306,14,10)+P("m","M152 311H162"),
+  bold:()=>R("o",40,160,130,340,'opacity=".35"')+P("o","M40 160L124 172V490L40 500Z")+P("m","M124 172H132V490H124")+P("d","M132 410H170M140 380L170 376M136 300L170 290",'opacity=".5"')+C("f",150,230,1.2)+C("f",160,262,1)+C("m",114,340,5),
+  subtle:()=>R("o",40,160,124,340)+P("o","M170 160V500")+R("d",58,182,90,110)+P("d","M103 182V292M58 237H148")+C("m",152,340,5)+R("d",144,306,14,10)+P("m","M151 308V315")},
+ {id:"mat",tip:"doormat",hit:[22,500,172,34],
+  no:"Just the doormat. Straight and clean.", yes:"There’s a muddy shoe print on the mat.",
+  L:{cat:.10,quake:.10,burglar:.50,combo:.10},
+  normal:()=>P("o","M32 510H182L176 524H38Z")+P("d","M50 517H165",'stroke-dasharray="3 5"'),
+  bold:()=>`<g transform="rotate(-7 107 517)">`+P("o","M32 510H182L176 524H38Z")+P("d","M50 517H165",'stroke-dasharray="3 5"')+`</g>`+P("m","M92 520L98 511H122L126 516L120 522H100Z")+P("d","M102 516L106 513L110 516L114 513L118 516"),
+  subtle:()=>P("o","M32 510H182L176 524H38Z")+P("d","M50 517H165",'stroke-dasharray="3 5"')+P("m","M138 521C138 515 148 515 148 521")},
+ {id:"street",tip:"outside",hit:[222,112,186,82],
+  no:"The street’s quiet. One parked car.", yes:"That car’s alarm went off around 3:05. Its lights are still blinking.",
+  L:{cat:.20,quake:.20,burglar:.25,combo:.20},
+  normal:()=>"",
+  bold:()=>P("d","M356 180L376 176M356 184L378 186M356 188L374 194M270 180L254 174M270 186L252 188")+P("m","M300 154C306 146 318 146 324 154M294 148C302 136 322 136 330 148"),
+  subtle:()=>P("d","M304 154C308 149 316 149 320 154M299 149C305 141 319 141 325 149")},
+ {id:"screen",tip:"window screen",hit:[222,197,186,82],
+  no:"Window’s shut. The screen is flat.", yes:"The window screen’s been pushed in at the corner.",
+  L:{cat:.03,quake:.05,burglar:.45,combo:.03},
+  normal:()=>grid(316,196,409,279,10,0),
+  bold:()=>grid(316,196,409,279,10,1)+P("m","M380 279L409 250V279Z")+P("d","M384 274L404 256"),
+  subtle:()=>grid(316,196,409,279,10,.35)+P("d","M398 279L409 268")},
+ {id:"laptop",tip:"laptop",hit:[236,290,170,36],
+  no:"The laptop’s on the counter, charging.", yes:"The laptop’s gone. Just the charger left.",
+  L:{cat:.02,quake:.02,burglar:.60,combo:.02},
+  normal:()=>R("o",252,314,92,12)+P("d","M262 320H334")+P("d","M344 320C360 320 366 312 382 310"),
+  bold:()=>R("m",260,319,14,7)+P("d","M274 322C290 310 300 330 318 318S348 324 360 314S376 312 382 310"),
+  subtle:()=>R("m",300,319,12,7)+P("d","M312 322C330 322 352 318 382 310")},
+ {id:"hair",tip:"counter",hit:[420,296,100,30],
+  no:"The counter’s clean.", yes:"Cat hair on the counter, right at the edge where the cup was.",
+  L:{cat:.70,quake:.10,burglar:.10,combo:.60},
+  normal:()=>"",
+  bold:()=>[440,452,466,480,494].map(x=>P("m",`M${x} 326L${x+3} 318L${x+6} 326L${x+9} 319`)).join(""),
+  subtle:()=>[470,482].map(x=>P("d",`M${x} 326L${x+2} 321L${x+4} 326L${x+6} 322`)).join("")},
+ {id:"treats",tip:"treat jar",hit:[530,262,84,66],
+  no:"The treat jar’s closed.", yes:"The treat jar lid is off.",
+  L:{cat:.45,quake:.10,burglar:.05,combo:.40},
+  normal:()=>R("o",546,288,32,38)+R("m",542,280,40,8)+P("d","M552 304H572"),
+  bold:()=>R("o",546,288,32,38)+P("d","M552 304H572")+R("m",588,300,8,26)+R("f",600,320,3,3)+R("f",606,316,3,3)+R("f",538,322,3,3),
+  subtle:()=>R("o",546,288,32,38)+P("d","M552 304H572")+`<g transform="rotate(14 562 284)">`+R("m",542,280,40,8)+`</g>`},
+ {id:"shelf",tip:"spice shelf",hit:[560,196,244,48],
+  no:"The spice jars are standing in a row.", yes:"Some of the spice jars have tipped over.",
+  L:{cat:.20,quake:.65,burglar:.10,combo:.65},
+  normal:()=>R("m",600,212,16,28)+R("m",626,214,16,26)+R("m",652,212,16,28)+R("m",678,216,16,24),
+  bold:()=>R("m",600,212,16,28)+R("m",622,226,28,14)+R("m",660,214,16,26)+R("m",764,226,26,14),
+  subtle:()=>R("m",600,212,16,28)+R("m",626,214,16,26)+R("m",650,226,28,14)+R("m",684,216,16,24)},
+ {id:"frame",tip:"picture",hit:[672,90,126,134],
+  no:"The picture hangs straight.", yes:"The picture’s hanging crooked.",
+  L:{cat:.08,quake:.70,burglar:.15,combo:.70},
+  normal:()=>frame(0), bold:()=>frame(9), subtle:()=>frame(3)},
+ {id:"paws",tip:"floor",hit:[630,484,190,44],
+  no:"Water and shards. That’s all.", yes:"Paw prints in the spilled water.",
+  L:{cat:.80,quake:.05,burglar:.10,combo:.80},
+  normal:()=>"",
+  bold:()=>paw(700,512)+paw(726,520)+paw(812,512,.9),
+  subtle:()=>paw(662,514,.75)},
+ {id:"phone",tip:"phone",hit:[1008,326,72,56],
+  no:"Your phone. No new notifications. 3:07.", yes:"Your phone’s lit up: “Earthquake alert, M3.1, 3:06 a.m.”",
+  L:{cat:.03,quake:.90,burglar:.03,combo:.90},
+  normal:()=>R("m",1030,368,26,8),
+  bold:()=>C("",1043,368,46,'fill="url(#glow)" stroke="none"')+R("m",1030,368,26,8,'fill="#f4f4f1" fill-opacity=".85"')+P("m","M1043 334L1053 350H1033Z")+P("d","M1043 340V345M1043 347V348"),
+  subtle:()=>C("",1043,368,20,'fill="url(#glow)" stroke="none" opacity=".6"')+R("m",1030,368,26,8,'fill="#f4f4f1" fill-opacity=".3"')},
+ {id:"bedroom",tip:"bedroom door",hit:[1132,150,68,356],
+  no:"The bedroom door’s open. Dark in there.", yes:"The bedroom door’s shut. Something’s scratching on the other side.",
+  L:{cat:.03,quake:.30,burglar:.30,combo:.03},
+  normal:()=>R("o",1140,160,60,340,'opacity=".35"')+P("o","M1140 160L1176 150V508L1140 500Z")+P("d","M1182 200V480M1190 190V490",'stroke-dasharray="2 6"'),
+  bold:()=>R("o",1140,160,60,340)+C("m",1150,340,4)+P("d","M1140 496H1200")+paw(1168,503,.8),
+  subtle:()=>R("o",1140,160,60,340)+C("m",1150,340,4)+P("d","M1140 496H1200")}
+];
+
+// things you can tap that are never clues, so tapping something is never a giveaway
+const FLAVOR=[
+ {tip:"cup",hit:[736,470,76,32],say:"Your cup. In about nine pieces."},
+ {tip:"fridge",hit:[840,100,130,400],say:"The fridge hums. Nothing’s changed in there."},
+ {tip:"cat bowl",hit:[1022,484,50,20],say:"The cat’s bowl. Half full."},
+ {tip:"cabinets",hit:[440,70,210,140],say:"Plates and glasses, all where they belong."},
+ {tip:"cupboards",hit:[205,344,420,150],say:"Pots, pans, a bag of rice. Nothing out of place."},
+ {tip:"table",hit:[985,384,130,110],say:"The kitchen table. Nothing on it but your phone."}
+];
+
+/* ================= state ================= */
 const $=id=>document.getElementById(id);
-const S={night:0,truth:null,active:new Set(),checked:new Set(),found:[],tally:{played:0,you:0,razor:0}};
+const S={night:0,truth:null,active:new Set(),level:{},checked:new Set(),found:[],tally:{played:0,you:0,razor:0}};
+function pick(w){let r=Math.random(),a=0;for(const k in w){a+=w[k];if(r<a)return k;}return Object.keys(w)[0];}
+function levelFor(night){return night<=2?"bold":night<=4?(Math.random()<.5?"bold":"subtle"):"subtle";}
 
-function pick(weights){let r=Math.random(),acc=0;for(const k in weights){acc+=weights[k];if(r<acc)return k;}return Object.keys(weights)[0];}
 function newNight(){
   let truth,active;
-  for(let tries=0;tries<500;tries++){
-    truth=pick(PRIOR);
-    active=SPOTS.filter(s=>Math.random()<s.L[truth]).map(s=>s.id);
-    if(active.length>=2&&active.length<=5)break;
-  }
-  S.night++; S.truth=truth; S.active=new Set(active); S.checked=new Set(); S.found=[];
-  $("nightLabel").textContent="Night "+S.night;
-  drawSpots(); updatePanel();
-  $("latest").className="latest nothing";
-  $("latest").innerHTML='<span class="kicker">Tap a circle</span><p class="dim">Twelve spots. Tonight, '+S.active.size+' of them hold a clue.</p>';
+  for(let t=0;t<500;t++){truth=pick(PRIOR);active=SPOTS.filter(s=>Math.random()<s.L[truth]).map(s=>s.id);if(active.length>=2&&active.length<=5)break;}
+  S.night++; S.truth=truth; S.active=new Set(active); S.checked=new Set(); S.found=[]; S.level={};
+  active.forEach(id=>S.level[id]=levelFor(S.night));
+  const preview=new URLSearchParams(location.search).get("show"); // design review: ?show=bold or ?show=subtle draws every clue
+  if(preview==="bold"||preview==="subtle"){S.active=new Set(SPOTS.map(s=>s.id));SPOTS.forEach(s=>S.level[s.id]=preview);}
+  $("nightLabel").textContent="Night "+S.night+(S.night<=2?"":S.night<=4?" · harder":" · subtle");
+  drawScene(); updatePanel();
+  say(null,"Somewhere in here: "+S.active.size+" things that aren’t right.",true);
   show("panel");
 }
-
-/* ---------------- kitchen ---------------- */
-function drawSpots(){
-  const sc=$("scene"); sc.querySelectorAll(".spot").forEach(b=>b.remove());
-  SPOTS.forEach(s=>{
-    const b=document.createElement("button"); b.className="spot"; b.dataset.id=s.id;
-    b.style.left=(s.x/1200*100)+"%"; b.style.top=(s.y/560*100)+"%";
-    b.setAttribute("aria-label","Look at the "+s.tip);
-    b.innerHTML='<i></i><span class="tip">'+s.tip+'</span>';
-    b.onclick=()=>look(s,b); sc.appendChild(b);
-  });
+function drawScene(){
+  $("spots").innerHTML=SPOTS.map(s=>`<g data-spot="${s.id}">${(S.active.has(s.id)?s[S.level[s.id]]:s.normal)()}</g>`).join("");
+  const h=$("hits"); h.innerHTML="";
+  const add=(box,label,fn)=>{const b=document.createElement("button");b.className="hit";
+    b.style.left=box[0]/12+"%";b.style.top=box[1]/5.6+"%";b.style.width=box[2]/12+"%";b.style.height=box[3]/5.6+"%";
+    b.setAttribute("aria-label","Look at the "+label);b.onclick=fn;h.appendChild(b);};
+  // big never-a-clue areas first, so the 12 spots sit on top of them
+  FLAVOR.forEach(f=>add(f.hit,f.tip,()=>say(f.tip,f.say,true)));
+  SPOTS.forEach(s=>add(s.hit,s.tip,()=>look(s)));
 }
-function look(s,b){
+
+/* ================= tapping ================= */
+function say(tip,text,quiet){
+  const L=$("latest"); L.className="latest"+(quiet?" nothing":"");
+  L.innerHTML=(tip?'<span class="kicker">'+tip+(quiet?"":" · noted")+'</span>':'')+'<p>'+text+'</p>';
+}
+function look(s){
   if($("panel").hidden)return;
-  const hit=S.active.has(s.id), first=!S.checked.has(s.id);
+  const hit=S.active.has(s.id);
+  if(hit&&!S.checked.has(s.id))S.found.push(s);
   S.checked.add(s.id);
-  b.classList.add(hit?"found":"empty"); b.setAttribute("aria-label",(hit?"Clue found at the ":"Nothing at the ")+s.tip);
-  if(hit&&first)S.found.push(s);
-  const L=$("latest");
-  L.className="latest"+(hit?"":" nothing");
-  L.innerHTML='<span class="kicker">'+s.tip+(hit?" · noted":" · nothing unusual")+'</span><p style="font-size:18px">'+(hit?s.yes:s.no)+'</p>';
+  say(s.tip,hit?s.yes:s.no,!hit);
   updatePanel();
 }
 function updatePanel(){
-  const n=S.found.length, t=S.active.size;
+  const n=S.found.length,t=S.active.size;
   $("count").textContent=n===t&&t>0?"All "+t+" clues found":n+" of "+t+" clues found";
   $("dots").innerHTML=Array.from({length:t},(_,i)=>'<b class="'+(i<n?"on":"")+'"></b>').join("");
   $("notes").innerHTML=S.found.map(s=>'<li><span>'+s.tip+'</span>'+s.yes+'</li>').join("");
@@ -281,14 +350,13 @@ function updatePanel(){
   $("reviewBtn").disabled=n<t;
 }
 
-/* ---------------- review + reveal ---------------- */
+/* ================= review + reveal ================= */
 function show(which){
   $("panel").hidden=which!=="panel"; $("review").hidden=which!=="review"; $("reveal").hidden=which!=="reveal"; $("hud").hidden=which!=="panel";
   $("sceneWrap").style.opacity=which==="panel"?1:.35; $("sceneWrap").style.pointerEvents=which==="panel"?"auto":"none";
 }
 $("reviewBtn").onclick=()=>{
-  const nothing=S.checked.size-S.found.length;
-  $("reviewKicker").textContent="Your notes · "+S.found.length+" clues"+(nothing?" · "+nothing+" spot"+(nothing===1?"":"s")+" with nothing":"");
+  $("reviewKicker").textContent="Your notes · "+S.found.length+" clues";
   $("reviewList").innerHTML=S.found.map(s=>'<li>'+s.yes+'</li>').join("");
   $("choices").innerHTML="";
   STORIES.forEach(k=>{const b=document.createElement("button");b.className="btn";b.textContent=NAME[k];b.onclick=()=>reveal(k);$("choices").appendChild(b);});
@@ -298,31 +366,27 @@ $("backBtn").onclick=()=>show("panel");
 $("rerollBtn").onclick=newNight;
 $("nextNight").onclick=()=>{newNight();window.scrollTo({top:0,behavior:"smooth"});};
 
+const LEG='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 1v9M5 10l-4 5M5 10l4 5" stroke="#ff5a4e" stroke-width="2" fill="none"/></svg>';
 function reveal(choice){
-  const truth=S.truth;
-  const legs={}, why={};
-  STORIES.forEach(k=>{const bad=S.found.filter(s=>s.L[k]<MISS); legs[k]=BASE[k]+bad.length; why[k]=bad.map(s=>s.tip);});
+  const truth=S.truth, legs={}, why={};
+  STORIES.forEach(k=>{const bad=S.found.filter(s=>s.L[k]<MISS);legs[k]=BASE[k]+bad.length;why[k]=bad.map(s=>s.tip);});
   const min=Math.min(...STORIES.map(k=>legs[k])), razor=STORIES.filter(k=>legs[k]===min);
-  // the real odds, given the whole kitchen (every spot, clue or not)
-  const w={}; STORIES.forEach(k=>{let p=PRIOR[k];SPOTS.forEach(s=>{p*=S.active.has(s.id)?s.L[k]:(1-s.L[k]);});w[k]=p;});
-  const tot=STORIES.reduce((a,k)=>a+w[k],0), odds={}; STORIES.forEach(k=>odds[k]=Math.round(1000*w[k]/tot));
-  const top=STORIES.reduce((a,k)=>odds[k]>odds[a]?k:a,"cat"); odds[top]+=1000-STORIES.reduce((a,k)=>a+odds[k],0);
-
+  const w={};STORIES.forEach(k=>{let p=PRIOR[k];SPOTS.forEach(s=>{p*=S.active.has(s.id)?s.L[k]:(1-s.L[k]);});w[k]=p;});
+  const tot=STORIES.reduce((a,k)=>a+w[k],0),odds={};STORIES.forEach(k=>odds[k]=Math.round(1000*w[k]/tot));
+  const top=STORIES.reduce((a,k)=>odds[k]>odds[a]?k:a,"cat");odds[top]+=1000-STORIES.reduce((a,k)=>a+odds[k],0);
   const youRight=choice===truth, razorRight=razor.length===1&&razor[0]===truth;
   S.tally.played++; if(youRight)S.tally.you++; if(razorRight)S.tally.razor++;
-
   $("revKicker").textContent="Night "+S.night+" · what happened";
   $("revHead").textContent=TRUTH[truth][0]; $("revText").textContent=TRUTH[truth][1];
-  $("revPick").innerHTML='You said: '+NAME[choice].toLowerCase()+'. <span class="'+(youRight?"hit":"miss")+'">'+(youRight?"Right.":"Not this time.")+'</span>';
+  $("revPick").innerHTML='You said: '+NAME[choice].toLowerCase()+'. <span class="'+(youRight?"hit-ok":"miss")+'">'+(youRight?"Right.":"Not this time.")+'</span>';
   $("legRows").innerHTML=STORIES.map(k=>'<div class="legrow"><span class="who">'+SHORT[k]+'</span><span class="legs">'+LEG.repeat(legs[k])+'<small>'+(BASE[k]>1?"starts with 2 legs (two causes)":"starts with 1 leg")+(why[k].length?" · can’t explain: "+why[k].join(", "):"")+'</small></span></div>').join("");
   $("razorLine").innerHTML=razor.length===1
-    ? 'The razor picks <b>'+SHORT[razor[0]].toLowerCase()+'</b> ('+min+' leg'+(min===1?'':'s')+'). <span class="'+(razorRight?"hit":"miss")+'">'+(razorRight?"It was right.":"It missed tonight.")+'</span>'
-    : 'A tie at '+min+' legs: '+razor.map(k=>SHORT[k].toLowerCase()).join(" and ")+'. The razor can’t break it, so the evidence has to.';
+    ?'The razor picks <b>'+SHORT[razor[0]].toLowerCase()+'</b> ('+min+' leg'+(min===1?'':'s')+'). <span class="'+(razorRight?"hit-ok":"miss")+'">'+(razorRight?"It was right.":"It missed tonight.")+'</span>'
+    :'A tie at '+min+' legs: '+razor.map(k=>SHORT[k].toLowerCase()).join(" and ")+'. The razor can’t break it, so the evidence has to.';
   $("odds").innerHTML=STORIES.map(k=>'<div><span>'+SHORT[k]+'</span><span class="track"><i style="width:'+(odds[k]/10)+'%"></i></span><span style="text-align:right">'+odds[k]+'</span></div>').join("");
   $("tally").innerHTML='<span><b>'+S.tally.played+'</b>nights</span><span><b>'+S.tally.you+'</b>you were right</span><span><b>'+S.tally.razor+'</b>the razor was right</span>';
   show("reveal"); $("reveal").scrollIntoView({behavior:"smooth",block:"start"});
 }
-
 newNight();
 </script>
 </body>
