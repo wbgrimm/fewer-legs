@@ -64,8 +64,12 @@
   .card{border:1.5px solid var(--fg);padding:20px 18px;display:flex;flex-direction:column;gap:14px;margin:18px auto 28px}
   .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   @media (max-width:520px){.choices{grid-template-columns:1fr}}
-  .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  @media (max-width:520px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  @media (max-width:620px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .steps li{border-left:2px solid var(--fg);padding-left:12px;line-height:1.45}
+  .steps li small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+  .intro p{max-width:640px}
   .cell{border:1px solid #333;padding:10px;display:flex;flex-direction:column;gap:6px}
   .cell.pick{border:2px solid var(--fg)}
   .cell small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
@@ -130,12 +134,22 @@
 <section class="panel" id="panel">
   <div style="display:flex;flex-direction:column;gap:12px">
     <p class="dim">No markers. Look for anything that isn’t how you’d leave a kitchen at night, then tap it. The counter at the bottom tells you how many clues tonight holds.</p>
-    <button class="btn" id="rerollBtn" style="align-self:flex-start">New night</button>
   </div>
   <div class="notebook">
     <div class="kicker">Notebook</div>
     <ol id="notes"></ol>
     <p class="dim" id="emptyNote">Nothing noted yet.</p>
+  </div>
+</section>
+
+<section id="intro" hidden>
+  <div class="card intro">
+    <div class="kicker">Five nights · before you start</div>
+    <h2>The razor, and the rule that pushes back</h2>
+    <p>Occam’s razor: when two stories fit the clues, start with the one that needs the fewest legs, the fewest extra assumptions.</p>
+    <p>Hickam’s dictum is the counterweight. It comes from medicine: a patient can have more than one illness at the same time. Doctors who insist on a single cause can miss the second one. Sometimes two things really did happen.</p>
+    <p>Each night, something knocks your cup off the counter. Search the kitchen, find every clue, then decide: was it one thing, or two? On a two-cause night, no single story covers every clue without adding legs.</p>
+    <button class="btn" id="startBtn" style="align-self:flex-start">Start night 1</button>
   </div>
 </section>
 
@@ -154,6 +168,7 @@
     <div class="kicker" id="revKicker">Night 1</div>
     <h2 id="revHead"></h2>
     <p id="revText"></p>
+    <ol class="steps" id="revSteps" hidden></ol>
     <div>
       <div class="kicker" style="margin-bottom:8px">Legs, from your clues</div>
       <div class="strip" id="legRows"></div>
@@ -163,6 +178,16 @@
       <span class="dim" id="tally"></span>
       <button class="btn" id="nextNight">Next night</button>
     </div>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <div class="card">
+    <div class="kicker">After five nights</div>
+    <h2 id="endHead"></h2>
+    <p id="endText"></p>
+    <p class="dim">On the one-cause nights, the story with the fewest legs was the place to start. On the two-cause nights, every single story had to add legs to explain the clues, so the simplest honest answer was two causes. The razor tells you where to start; Hickam’s dictum tells you when to keep going.</p>
+    <button class="btn" id="againBtn" style="align-self:flex-start">Play again</button>
   </div>
 </section>
 
@@ -176,16 +201,25 @@
 
 <script>
 /* ================= model ================= */
-const STORIES=["cat","quake","burglar","combo"];
-const NAME={cat:"The cat",quake:"An earthquake",burglar:"A burglar",combo:"Quake + cat"};
-const SHORT={cat:"Cat",quake:"Quake",burglar:"Burglar",combo:"Quake + cat"};
-const BASE={cat:1,quake:1,burglar:1,combo:2};
-const PRIOR={cat:.55,quake:.15,burglar:.15,combo:.15};
+const STORIES=["cat","quake","burglar","quakecat","burglarcat"];
+const NAME={cat:"The cat",quake:"An earthquake",burglar:"A burglar",quakecat:"A quake, then the cat",burglarcat:"A burglar, then the cat"};
+const SHORT={cat:"Cat",quake:"Quake",burglar:"Burglar",quakecat:"Quake + cat",burglarcat:"Burglar + cat"};
+const BASE={cat:1,quake:1,burglar:1,quakecat:2,burglarcat:2};
+const PARTS={quakecat:["quake","cat"],burglarcat:["burglar","cat"]};
+const NIGHTS=5;
 const TRUTH={
   cat:["It was the cat.","The cat was up, jumped on the counter and swept the cup off with its tail."],
   quake:["It was an earthquake.","A small tremor rattled the kitchen and walked the cup off the edge."],
   burglar:["It was a burglar.","Someone came in, took what they wanted, and bumped the cup on the way out."],
-  combo:["It was both.","A tremor nudged the cup to the edge, and the cat finished the job. Hickam’s dictum: sometimes it really is two things."]
+  quakecat:["It was two things: a tremor, then the cat.","Neither one did it alone."],
+  burglarcat:["It was two things: a burglar, then the cat.","Neither one did it alone."]
+};
+// two-cause nights: what each cause did to the cup, in order
+const STEPS={
+  quakecat:[["quake","3:06. A small tremor shakes the kitchen and walks the cup to the very edge of the counter. It wobbles, but stays up."],
+            ["cat","3:07. The shaking wakes the cat. It jumps onto the counter to look around, and its tail sweeps the cup off the edge."]],
+  burglarcat:[["burglar","3:02. Someone comes in and grabs what they can. On the way out, their bag clips the cup and it smashes on the floor."],
+              ["cat","3:05. After the door closes, the cat comes to look. It walks through the water and bats the pieces across the floor."]]
 };
 const MISS=0.2;
 
@@ -211,71 +245,71 @@ function frame(deg){ // the wire runs from the nail to the frame's two top corne
 const SPOTS=[
  {id:"door",tip:"back door",hit:[34,150,146,356],
   no:"The back door’s shut and bolted.", yes:"The back door is open a crack. The bolt’s been turned.",
-  L:{cat:.10,quake:.10,burglar:.85,combo:.10},
+  L:{cat:.10,quake:.10,burglar:.85,quakecat:.10,burglarcat:0.85},
   normal:()=>R("o",40,160,130,340)+R("d",58,182,94,110)+P("d","M105 182V292M58 237H152")+C("m",158,340,5)+R("d",150,306,14,10)+P("m","M152 311H162"),
   bold:()=>R("o",40,160,130,340,'opacity=".35"')+P("o","M40 160L124 172V490L40 500Z")+P("m","M124 172H132V490H124")+P("d","M132 410H170M140 380L170 376M136 300L170 290",'opacity=".5"')+C("f",150,230,1.2)+C("f",160,262,1)+C("m",114,340,5),
   subtle:()=>R("o",40,160,124,340)+P("o","M170 160V500")+R("d",58,182,90,110)+P("d","M103 182V292M58 237H148")+C("m",152,340,5)+R("d",144,306,14,10)+P("m","M151 308V315")},
  {id:"mat",tip:"doormat",hit:[22,500,172,34],
   no:"Just the doormat. Straight and clean.", yes:"There’s a muddy shoe print on the mat.",
-  L:{cat:.10,quake:.10,burglar:.50,combo:.10},
+  L:{cat:.10,quake:.10,burglar:.50,quakecat:.10,burglarcat:0.5},
   normal:()=>P("o","M32 510H182L176 524H38Z")+P("d","M50 517H165",'stroke-dasharray="3 5"'),
   bold:()=>`<g transform="rotate(-7 107 517)">`+P("o","M32 510H182L176 524H38Z")+P("d","M50 517H165",'stroke-dasharray="3 5"')+`</g>`+P("m","M92 520L98 511H122L126 516L120 522H100Z")+P("d","M102 516L106 513L110 516L114 513L118 516"),
   subtle:()=>P("o","M32 510H182L176 524H38Z")+P("d","M50 517H165",'stroke-dasharray="3 5"')+P("m","M138 521C138 515 148 515 148 521")},
  {id:"street",tip:"outside",hit:[222,112,186,82],
   no:"The street’s quiet. One parked car.", yes:"That car’s alarm went off around 3:05. Its lights are still blinking.",
-  L:{cat:.20,quake:.20,burglar:.25,combo:.20},
+  L:{cat:.20,quake:.20,burglar:.25,quakecat:.20,burglarcat:0.25},
   normal:()=>"",
   bold:()=>P("d","M356 180L376 176M356 184L378 186M356 188L374 194M270 180L254 174M270 186L252 188")+P("m","M300 154C306 146 318 146 324 154M294 148C302 136 322 136 330 148"),
   subtle:()=>P("d","M304 154C308 149 316 149 320 154M299 149C305 141 319 141 325 149")},
  {id:"screen",tip:"window screen",hit:[222,197,186,82],
   no:"Window’s shut. The screen is flat.", yes:"The window screen’s been pushed in at the corner.",
-  L:{cat:.03,quake:.05,burglar:.45,combo:.03},
+  L:{cat:.03,quake:.05,burglar:.45,quakecat:.03,burglarcat:0.45},
   normal:()=>grid(316,196,409,279,10,0),
   bold:()=>grid(316,196,409,279,10,1)+P("m","M380 279L409 250V279Z")+P("d","M384 274L404 256"),
   subtle:()=>grid(316,196,409,279,10,.35)+P("d","M398 279L409 268")},
  {id:"laptop",tip:"laptop",hit:[236,290,170,36],
   no:"The laptop’s on the counter, charging.", yes:"The laptop’s gone. Just the charger left.",
-  L:{cat:.02,quake:.02,burglar:.60,combo:.02},
+  L:{cat:.02,quake:.02,burglar:.60,quakecat:.02,burglarcat:0.6},
   normal:()=>R("o",252,314,92,12)+P("d","M262 320H334")+P("d","M344 320C360 320 366 312 382 310"),
   bold:()=>R("m",260,319,14,7)+P("d","M274 322C290 310 300 330 318 318S348 324 360 314S376 312 382 310"),
   subtle:()=>R("m",300,319,12,7)+P("d","M312 322C330 322 352 318 382 310")},
  {id:"hair",tip:"counter",hit:[420,296,100,30],
   no:"The counter’s clean.", yes:"Cat hair on the counter, right at the edge where the cup was.",
-  L:{cat:.70,quake:.10,burglar:.10,combo:.60},
+  L:{cat:.70,quake:.10,burglar:.10,quakecat:.60,burglarcat:0.1},
   normal:()=>"",
   bold:()=>[440,452,466,480,494].map(x=>P("m",`M${x} 326L${x+3} 318L${x+6} 326L${x+9} 319`)).join(""),
   subtle:()=>[470,482].map(x=>P("d",`M${x} 326L${x+2} 321L${x+4} 326L${x+6} 322`)).join("")},
  {id:"treats",tip:"treat jar",hit:[530,262,84,66],
   no:"The treat jar’s closed.", yes:"The treat jar lid is off.",
-  L:{cat:.45,quake:.10,burglar:.05,combo:.40},
+  L:{cat:.45,quake:.10,burglar:.05,quakecat:.40,burglarcat:0.4},
   normal:()=>R("o",546,288,32,38)+R("m",542,280,40,8)+P("d","M552 304H572"),
   bold:()=>R("o",546,288,32,38)+P("d","M552 304H572")+R("m",588,300,8,26)+R("f",600,320,3,3)+R("f",606,316,3,3)+R("f",538,322,3,3),
   subtle:()=>R("o",546,288,32,38)+P("d","M552 304H572")+`<g transform="rotate(14 562 284)">`+R("m",542,280,40,8)+`</g>`},
  {id:"shelf",tip:"spice shelf",hit:[560,196,244,48],
   no:"The spice jars are standing in a row.", yes:"Some of the spice jars have tipped over.",
-  L:{cat:.20,quake:.65,burglar:.10,combo:.65},
+  L:{cat:.20,quake:.65,burglar:.10,quakecat:.65,burglarcat:0.1},
   normal:()=>R("m",600,212,16,28)+R("m",626,214,16,26)+R("m",652,212,16,28)+R("m",678,216,16,24),
   bold:()=>R("m",600,212,16,28)+R("m",622,226,28,14)+R("m",660,214,16,26)+R("m",764,226,26,14),
   subtle:()=>R("m",600,212,16,28)+R("m",626,214,16,26)+R("m",650,226,28,14)+R("m",684,216,16,24)},
  {id:"frame",tip:"picture",hit:[672,90,126,134],
   no:"The picture hangs straight.", yes:"The picture’s hanging crooked.",
-  L:{cat:.08,quake:.70,burglar:.15,combo:.70},
+  L:{cat:.08,quake:.70,burglar:.15,quakecat:.70,burglarcat:0.1},
   normal:()=>frame(0), bold:()=>frame(9), subtle:()=>frame(3)},
  {id:"paws",tip:"floor",hit:[630,484,190,44],
-  no:"Water and shards. That’s all.", yes:"Paw prints in the spilled water.",
-  L:{cat:.80,quake:.05,burglar:.10,combo:.80},
+  no:"Water and shards. That’s all.", yes:"Paw prints in the spilled water.", yesBy:{burglarcat:"Paw prints in the spilled water, and pieces of the cup batted halfway across the floor."},
+  L:{cat:.80,quake:.05,burglar:.10,quakecat:.80,burglarcat:0.85},
   normal:()=>"",
   bold:()=>paw(700,512)+paw(726,520)+paw(812,512,.9),
   subtle:()=>paw(662,514,.75)},
  {id:"phone",tip:"phone",hit:[1008,326,72,56],
   no:"Your phone. No new notifications. 3:07.", yes:"Your phone’s lit up: “Earthquake alert, M3.1, 3:06 a.m.”",
-  L:{cat:.03,quake:.90,burglar:.03,combo:.90},
+  L:{cat:.03,quake:.90,burglar:.03,quakecat:.90,burglarcat:0.03},
   normal:()=>R("m",1030,368,26,8),
   bold:()=>C("",1043,368,46,'fill="url(#glow)" stroke="none"')+R("m",1030,368,26,8,'fill="#f4f4f1" fill-opacity=".85"')+P("m","M1043 334L1053 350H1033Z")+P("d","M1043 340V345M1043 347V348"),
   subtle:()=>C("",1043,368,20,'fill="url(#glow)" stroke="none" opacity=".6"')+R("m",1030,368,26,8,'fill="#f4f4f1" fill-opacity=".3"')},
  {id:"bedroom",tip:"bedroom door",hit:[1132,150,68,356],
   no:"The bedroom door’s open. Dark in there.", yes:"The bedroom door’s shut. Something’s scratching on the other side.",
-  L:{cat:.03,quake:.30,burglar:.30,combo:.03},
+  L:{cat:.03,quake:.30,burglar:.30,quakecat:.03,burglarcat:0.02},
   normal:()=>R("o",1140,160,60,340,'opacity=".35"')+P("o","M1140 160L1176 150V508L1140 500Z")+P("d","M1182 200V480M1190 190V490",'stroke-dasharray="2 6"'),
   bold:()=>R("o",1140,160,60,340)+C("m",1150,340,4)+P("d","M1140 496H1200")+paw(1168,503,.8),
   subtle:()=>R("o",1140,160,60,340)+C("m",1150,340,4)+P("d","M1140 496H1200")}
@@ -293,18 +327,40 @@ const FLAVOR=[
 
 /* ================= state ================= */
 const $=id=>document.getElementById(id);
-const S={night:0,truth:null,active:new Set(),level:{},checked:new Set(),found:[],tally:{played:0,you:0,razor:0}};
+const S={night:0,plan:[],truth:null,active:new Set(),level:{},checked:new Set(),found:[],tally:{played:0,you:0,razor:0}};
+const clue=s=>(s.yesBy&&s.yesBy[S.truth])||s.yes;
 function pick(w){let r=Math.random(),a=0;for(const k in w){a+=w[k];if(r<a)return k;}return Object.keys(w)[0];}
 function levelFor(night){return night<=2?"bold":night<=4?(Math.random()<.5?"bold":"subtle"):"subtle";}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+// five nights: three one-cause nights and both two-cause nights, never two-cause on night 1
+function makePlan(){const one=shuffle(["cat","quake","burglar"]),two=shuffle(["quakecat","burglarcat"]);return [one[0],one[1],two[0],one[2],two[1]];}
+function legsFor(found){const legs={};STORIES.forEach(k=>legs[k]=BASE[k]+found.filter(s=>s.L[k]<MISS).length);return legs;}
+// clues that only one cause of a pair can explain
+const onlyBy=(a,b)=>SPOTS.filter(s=>s.L[a]>=.4&&s.L[b]<MISS);
+function cluesFor(truth){
+  for(let t=0;t<500;t++){
+    let active;
+    if(PARTS[truth]){ // two of each cause's own clues, maybe one more
+      const [a,b]=PARTS[truth];
+      const set=new Set([...shuffle(onlyBy(a,b)).slice(0,2),...shuffle(onlyBy(b,a)).slice(0,2)].map(s=>s.id));
+      const extra=shuffle(SPOTS.filter(s=>!set.has(s.id)&&Math.random()<s.L[truth]*.5))[0]; if(extra)set.add(extra.id);
+      active=[...set];
+    } else active=SPOTS.filter(s=>Math.random()<s.L[truth]).map(s=>s.id);
+    if(active.length<2||active.length>5)continue;
+    const legs=legsFor(SPOTS.filter(s=>active.includes(s.id))), min=Math.min(...STORIES.map(k=>legs[k]));
+    if(legs[truth]===min&&STORIES.filter(k=>legs[k]===min).length<=(PARTS[truth]?1:2))return active;
+  }
+  return SPOTS.filter(s=>s.L[truth]>=.6).map(s=>s.id).slice(0,4);
+}
 
 function newNight(){
-  let truth,active;
-  for(let t=0;t<500;t++){truth=pick(PRIOR);active=SPOTS.filter(s=>Math.random()<s.L[truth]).map(s=>s.id);if(active.length>=2&&active.length<=5)break;}
+  if(S.night===0||S.plan.length===0)S.plan=makePlan();
+  const truth=S.plan[S.night], active=cluesFor(truth);
   S.night++; S.truth=truth; S.active=new Set(active); S.checked=new Set(); S.found=[]; S.level={};
   active.forEach(id=>S.level[id]=levelFor(S.night));
   const preview=new URLSearchParams(location.search).get("show"); // design review: ?show=bold or ?show=subtle draws every clue
   if(preview==="bold"||preview==="subtle"){S.active=new Set(SPOTS.map(s=>s.id));SPOTS.forEach(s=>S.level[s.id]=preview);}
-  $("nightLabel").textContent="Night "+S.night+(S.night<=2?"":S.night<=4?" · harder":" · subtle");
+  $("nightLabel").textContent="Night "+S.night+" of "+NIGHTS;
   drawScene(); updatePanel();
   say(null,"Somewhere in here: "+S.active.size+" things that aren’t right.",true);
   show("panel");
@@ -330,53 +386,70 @@ function look(s){
   const hit=S.active.has(s.id);
   if(hit&&!S.checked.has(s.id))S.found.push(s);
   S.checked.add(s.id);
-  say(s.tip,hit?s.yes:s.no,!hit);
+  say(s.tip,hit?clue(s):s.no,!hit);
   updatePanel();
 }
 function updatePanel(){
   const n=S.found.length,t=S.active.size;
   $("count").textContent=n===t&&t>0?"All "+t+" clues found":n+" of "+t+" clues found";
   $("dots").innerHTML=Array.from({length:t},(_,i)=>'<b class="'+(i<n?"on":"")+'"></b>').join("");
-  $("notes").innerHTML=S.found.map(s=>'<li><span>'+s.tip+'</span>'+s.yes+'</li>').join("");
+  $("notes").innerHTML=S.found.map(s=>'<li><span>'+s.tip+'</span>'+clue(s)+'</li>').join("");
   $("emptyNote").hidden=n>0;
   $("reviewBtn").disabled=n<t;
 }
 
 /* ================= review + reveal ================= */
 function show(which){
-  $("panel").hidden=which!=="panel"; $("review").hidden=which!=="review"; $("reveal").hidden=which!=="reveal"; $("hud").hidden=which!=="panel";
+  ["intro","panel","review","reveal","end"].forEach(k=>$(k).hidden=which!==k); $("hud").hidden=which!=="panel";
   $("sceneWrap").style.opacity=which==="panel"?1:.35; $("sceneWrap").style.pointerEvents=which==="panel"?"auto":"none";
 }
 $("reviewBtn").onclick=()=>{
   $("reviewKicker").textContent="Your notes · "+S.found.length+" clues";
-  $("reviewList").innerHTML=S.found.map(s=>'<li>'+s.yes+'</li>').join("");
+  $("reviewList").innerHTML=S.found.map(s=>'<li>'+clue(s)+'</li>').join("");
   $("choices").innerHTML="";
   STORIES.forEach(k=>{const b=document.createElement("button");b.className="btn";b.textContent=NAME[k];b.onclick=()=>reveal(k);$("choices").appendChild(b);});
   show("review"); $("review").scrollIntoView({behavior:"smooth",block:"start"});
 };
 $("backBtn").onclick=()=>show("panel");
-$("rerollBtn").onclick=newNight;
-$("nextNight").onclick=()=>{newNight();window.scrollTo({top:0,behavior:"smooth"});};
+$("startBtn").onclick=()=>{newNight();window.scrollTo({top:0,behavior:"smooth"});};
+$("nextNight").onclick=()=>{if(S.night>=NIGHTS)return finish();newNight();window.scrollTo({top:0,behavior:"smooth"});};
+$("againBtn").onclick=()=>{S.night=0;S.plan=[];S.tally={played:0,you:0,razor:0};newNight();window.scrollTo({top:0,behavior:"smooth"});};
+function finish(){
+  const t=S.tally;
+  $("endHead").textContent="You got "+t.you+" of "+NIGHTS+". The razor got "+t.razor+".";
+  $("endText").textContent="Three nights had one cause. Two had two.";
+  $("nightLabel").textContent="Done";
+  show("end"); $("end").scrollIntoView({behavior:"smooth",block:"start"});
+}
 
 const LEG='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 1v9M5 10l-4 5M5 10l4 5" stroke="#ff5a4e" stroke-width="2" fill="none"/></svg>';
 function reveal(choice){
-  const truth=S.truth, legs={};
-  STORIES.forEach(k=>legs[k]=BASE[k]+S.found.filter(s=>s.L[k]<MISS).length);
+  const truth=S.truth, legs=legsFor(S.found);
   const min=Math.min(...STORIES.map(k=>legs[k])), razor=STORIES.filter(k=>legs[k]===min);
   const youRight=choice===truth, razorRight=razor.length===1&&razor[0]===truth;
   S.tally.played++; if(youRight)S.tally.you++; if(razorRight)S.tally.razor++;
   $("revKicker").textContent="Night "+S.night;
   $("revHead").innerHTML=TRUTH[truth][0]+' <span class="'+(youRight?"hit-ok":"miss")+'">'+(youRight?"You called it.":"You said "+NAME[choice].toLowerCase()+".")+'</span>';
-  $("revText").textContent=TRUTH[truth][1].replace(/^It was [^.]+\.\s*/,"");
+  $("revText").textContent=TRUTH[truth][1];
+  const st=$("revSteps");
+  if(STEPS[truth]){
+    const [a,b]=PARTS[truth];
+    st.innerHTML=STEPS[truth].map(([who,text])=>{const other=who===a?b:a;
+      const ev=S.found.filter(s=>s.L[who]>=.4&&s.L[other]<MISS).map(s=>s.tip);
+      return '<li>'+text+(ev.length?'<small>Your clues: '+ev.join(", ")+'</small>':'')+'</li>';}).join("");
+    st.hidden=false;
+  } else st.hidden=true;
   $("legRows").innerHTML=STORIES.map(k=>'<div class="cell'+(razor.length===1&&razor[0]===k?' pick':'')+'"><span style="font-weight:600">'+SHORT[k]+'</span><span class="legs">'+LEG.repeat(legs[k])+'</span>'+(razor.length===1&&razor[0]===k?'<small>razor’s pick</small>':'')+'</div>').join("");
   const rl=$("razorLine");
   if(razor.length>1){rl.hidden=false;rl.textContent="A tie at "+min+" legs: "+razor.map(k=>SHORT[k].toLowerCase()).join(" and ")+". The razor couldn’t choose. Only the evidence could.";}
   else if(!razorRight){rl.hidden=false;rl.innerHTML='<span class="miss">The razor picked '+SHORT[razor[0]].toLowerCase()+' and missed.</span> Fewest legs is where to start looking, not a guarantee.';}
+  else if(PARTS[truth]){rl.hidden=false;rl.textContent="Hickam’s dictum: every one-cause story needed extra legs to explain these clues. Two causes was the simpler answer.";}
   else rl.hidden=true;
+  $("nextNight").textContent=S.night>=NIGHTS?"See how you did":"Next night";
   $("tally").textContent="So far: you "+S.tally.you+" of "+S.tally.played+" · the razor "+S.tally.razor+" of "+S.tally.played;
   show("reveal"); $("reveal").scrollIntoView({behavior:"smooth",block:"start"});
 }
-newNight();
+show("intro");
 </script>
 </body>
 </html>
