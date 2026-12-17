@@ -71,7 +71,9 @@
   .agrid tbody tr{border-top:1px solid #333}
   .agrid tfoot tr{border-top:1.5px solid var(--fg)}
   .agrid tfoot td{font-weight:600;font-size:15px}
-  .agrid .rowh{color:var(--dim);width:20%}
+  .agrid .rowh{color:var(--dim);width:20%;position:sticky;left:0;background:var(--bg);z-index:1}
+  .gridHint{display:none;font-size:13px;margin-top:6px}
+  @media (max-width:700px){.gridHint{display:block}}
   .agrid .ok{color:var(--dim)}
   .agrid .as{color:var(--accent)}
   .agrid .as span{display:block}
@@ -183,6 +185,7 @@
     <div>
       <div class="kicker" style="margin-bottom:8px">What each story has to assume</div>
       <div class="gridWrap"><table class="agrid" id="agrid"></table></div>
+      <p class="gridHint dim">← drag the table sideways to see every story →</p>
       <p id="razorLine" style="margin-top:10px" hidden></p>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
