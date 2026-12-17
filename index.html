@@ -64,17 +64,26 @@
   .card{border:1.5px solid var(--fg);padding:20px 18px;display:flex;flex-direction:column;gap:14px;margin:18px auto 28px}
   .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   @media (max-width:520px){.choices{grid-template-columns:1fr}}
-  .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-  @media (max-width:620px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .gridWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+  .agrid{width:100%;min-width:640px;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.35}
+  .agrid th,.agrid td{padding:8px 6px;text-align:left;vertical-align:top;font-weight:400}
+  .agrid thead th{font-weight:600;font-size:15px}
+  .agrid tbody tr{border-top:1px solid #333}
+  .agrid tfoot tr{border-top:1.5px solid var(--fg)}
+  .agrid tfoot td{font-weight:600;font-size:15px}
+  .agrid .rowh{color:var(--dim);width:20%}
+  .agrid .ok{color:var(--dim)}
+  .agrid .as{color:var(--accent)}
+  .agrid .as span{display:block}
+  .agrid .pk{border-left:2px solid var(--fg);border-right:2px solid var(--fg)}
+  .agrid thead .pk{border-top:2px solid var(--fg)}
+  .agrid tfoot .pk{border-bottom:2px solid var(--fg)}
+  .agrid small{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:2px}
   .steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
   .steps li{border-left:2px solid var(--fg);padding-left:12px;line-height:1.45}
   .steps li small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:2px}
   .intro p{max-width:640px}
-  .cell{border:1px solid #333;padding:10px;display:flex;flex-direction:column;gap:6px}
-  .cell.pick{border:2px solid var(--fg)}
-  .cell small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-  .legs{display:flex;gap:3px;align-items:center;min-height:18px;flex-wrap:wrap}
-  .hit-ok{color:var(--fg)} .miss{color:var(--accent)}
+    .hit-ok{color:var(--fg)} .miss{color:var(--accent)}
   footer{padding:10px 18px 30px;font-size:12px;color:var(--dim)}
   [hidden]{display:none!important}
   @media (prefers-reduced-motion: reduce){.sceneWrap{transition:none}}
@@ -94,9 +103,9 @@
   <div class="card intro">
     <div class="kicker">Five nights · before you start</div>
     <h2>The razor, and the rule that pushes back</h2>
-    <p>Occam’s razor: when two stories fit the clues, start with the one that needs the fewest legs, the fewest extra assumptions.</p>
+    <p>Occam’s razor: when two stories fit the clues, start with the one that needs the fewest assumptions.</p>
     <p>Hickam’s dictum is the counterweight. It comes from medicine: a patient can have more than one illness at the same time. Doctors who insist on a single cause can miss the second one. Sometimes two things really did happen.</p>
-    <p>Each night, something knocks your cup off the counter. Search the kitchen, find every clue, then decide: was it one thing, or two? On a two-cause night, no single story covers every clue without adding legs.</p>
+    <p>Each night, something knocks your cup off the counter. Search the kitchen, find every clue, then decide: was it one thing, or two? On a two-cause night, no single story covers every clue without adding assumptions.</p>
     <button class="btn" id="startBtn" style="align-self:flex-start">Start night 1</button>
   </div>
 </section>
@@ -172,8 +181,8 @@
     <p id="revText"></p>
     <ol class="steps" id="revSteps" hidden></ol>
     <div>
-      <div class="kicker" style="margin-bottom:8px">Legs, from your clues</div>
-      <div class="strip" id="legRows"></div>
+      <div class="kicker" style="margin-bottom:8px">What each story has to assume</div>
+      <div class="gridWrap"><table class="agrid" id="agrid"></table></div>
       <p id="razorLine" style="margin-top:10px" hidden></p>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -188,7 +197,7 @@
     <div class="kicker">After five nights</div>
     <h2 id="endHead"></h2>
     <p id="endText"></p>
-    <p class="dim">On the one-cause nights, the story with the fewest legs was the place to start. On the two-cause nights, every single story had to add legs to explain the clues, so the simplest honest answer was two causes. The razor tells you where to start; Hickam’s dictum tells you when to keep going.</p>
+    <p class="dim">On the one-cause nights, the story with the fewest assumptions was the place to start. On the two-cause nights, every single story had to add assumptions to explain the clues, so the simplest honest answer was two causes. The razor tells you where to start; Hickam’s dictum tells you when to keep going.</p>
     <button class="btn" id="againBtn" style="align-self:flex-start">Play again</button>
   </div>
 </section>
@@ -209,6 +218,11 @@ const SHORT={cat:"Cat",quake:"Quake",burglar:"Burglar",quakecat:"Quake + cat",bu
 const BASE={cat:1,quake:1,burglar:1,quakecat:2,burglarcat:2};
 const PARTS={quakecat:["quake","cat"],burglarcat:["burglar","cat"]};
 const NIGHTS=5;
+const START={cat:["the cat was up"],quake:["a quake hit"],burglar:["someone broke in"],quakecat:["a quake hit","the cat was up"],burglarcat:["someone broke in","the cat was up"]};
+// what a story has to assume to wave a clue away
+const EXCUSE={door:"you forgot to bolt it",mat:"the print was already there",street:"a passing truck set it off",screen:"the screen was already bent",
+  laptop:"you left it somewhere else",hair:"the hair was old",treats:"you left the lid off",shelf:"the jars were already tipped",
+  frame:"it was already crooked",paws:"the prints were old",phone:"it was a false alarm",bedroom:"the cat got shut in later"};
 const TRUTH={
   cat:["It was the cat.","The cat was up, jumped on the counter and swept the cup off with its tail."],
   quake:["It was an earthquake.","A small tremor rattled the kitchen and walked the cup off the edge."],
@@ -424,7 +438,6 @@ function finish(){
   show("end"); $("end").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-const LEG='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 1v9M5 10l-4 5M5 10l4 5" stroke="#ff5a4e" stroke-width="2" fill="none"/></svg>';
 function reveal(choice){
   const truth=S.truth, legs=legsFor(S.found);
   const min=Math.min(...STORIES.map(k=>legs[k])), razor=STORIES.filter(k=>legs[k]===min);
@@ -441,11 +454,18 @@ function reveal(choice){
       return '<li>'+text+(ev.length?'<small>Your clues: '+ev.join(", ")+'</small>':'')+'</li>';}).join("");
     st.hidden=false;
   } else st.hidden=true;
-  $("legRows").innerHTML=STORIES.map(k=>'<div class="cell'+(razor.length===1&&razor[0]===k?' pick':'')+'"><span style="font-weight:600">'+SHORT[k]+'</span><span class="legs">'+LEG.repeat(legs[k])+'</span>'+(razor.length===1&&razor[0]===k?'<small>razor’s pick</small>':'')+'</div>').join("");
+  const pk=k=>razor.length===1&&razor[0]===k?' pk':'';
+  const as=t=>'<td class="as'+'">'+t+'</td>';
+  let g='<colgroup><col style="width:20%">'+STORIES.map(()=>'<col>').join("")+'</colgroup>';
+  g+='<thead><tr><th class="rowh"></th>'+STORIES.map(k=>'<th class="'+pk(k).trim()+'">'+SHORT[k]+'</th>').join("")+'</tr></thead><tbody>';
+  g+='<tr><th class="rowh">To start</th>'+STORIES.map(k=>'<td class="as'+pk(k)+'">'+START[k].map(t=>'<span>'+t+'</span>').join("")+'</td>').join("")+'</tr>';
+  S.found.forEach(s=>{g+='<tr><th class="rowh">'+s.tip.charAt(0).toUpperCase()+s.tip.slice(1)+'</th>'+STORIES.map(k=>s.L[k]<MISS?'<td class="as'+pk(k)+'">'+EXCUSE[s.id]+'</td>':'<td class="ok'+pk(k)+'">explains it</td>').join("")+'</tr>';});
+  g+='</tbody><tfoot><tr><td class="rowh">Assumptions</td>'+STORIES.map(k=>'<td class="'+pk(k).trim()+'">'+legs[k]+(pk(k)?'<small>razor’s pick</small>':razor.length>1&&legs[k]===min?'<small>tie</small>':'')+'</td>').join("")+'</tr></tfoot>';
+  $("agrid").innerHTML=g;
   const rl=$("razorLine");
-  if(razor.length>1){rl.hidden=false;rl.textContent="A tie at "+min+" legs: "+razor.map(k=>SHORT[k].toLowerCase()).join(" and ")+". The razor couldn’t choose. Only the evidence could.";}
-  else if(!razorRight){rl.hidden=false;rl.innerHTML='<span class="miss">The razor picked '+SHORT[razor[0]].toLowerCase()+' and missed.</span> Fewest legs is where to start looking, not a guarantee.';}
-  else if(PARTS[truth]){rl.hidden=false;rl.textContent="Hickam’s dictum: every one-cause story needed extra legs to explain these clues. Two causes was the simpler answer.";}
+  if(razor.length>1){rl.hidden=false;rl.textContent="A tie at "+min+" assumptions: "+razor.map(k=>SHORT[k].toLowerCase()).join(" and ")+". The razor couldn’t choose. Only the evidence could.";}
+  else if(!razorRight){rl.hidden=false;rl.innerHTML='<span class="miss">The razor picked '+SHORT[razor[0]].toLowerCase()+' and missed.</span> Fewest assumptions is where to start looking, not a guarantee.';}
+  else if(PARTS[truth]){rl.hidden=false;rl.textContent="Hickam’s dictum: every one-cause story needed extra assumptions to explain these clues. Two causes was the simpler answer.";}
   else rl.hidden=true;
   $("nextNight").textContent=S.night>=NIGHTS?"See how you did":"Next night";
   $("tally").textContent="So far: you "+S.tally.you+" of "+S.tally.played+" · the razor "+S.tally.razor+" of "+S.tally.played;
