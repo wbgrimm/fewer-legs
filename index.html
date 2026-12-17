@@ -210,7 +210,7 @@ function renderBoard(){
     r.querySelector(".legs").innerHTML=L[id]===0?"no legs":LEG.repeat(L[id]);
     r.querySelector(".n").textContent=n[k];
     r.querySelector(".bar i").style.width=(n[k]/10)+"%";
-    r.setAttribute("aria-label",`${NAMES[id]}: ${L[id]} legs, ${n[k]} of 1,000 nights`);
+    r.setAttribute("aria-label",`${NAMES[id]}: ${L[id]} leg${L[id]===1?"":"s"}, ${n[k]} of 1,000 nights`);
   });
   rows.querySelectorAll(".row").forEach(r=>{if(!ids.includes(r.dataset.id))r.remove();});
 }
