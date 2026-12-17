@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don’t Draw Legs on a Snake · Occam’s Razor</title>
+<meta name="description" content="A tiny choose-your-own-adventure about Occam’s razor. Every assumption is a leg.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Playfair+Display+SC:wght@900&family=Playfair+Display:ital,wght@0,500;1,500&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d0d0d; --paper:#fbfaf6; --red:#d93329; --green:#38664f; --muted:#6b6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Jost",system-ui,sans-serif}
+  body{min-height:100svh;display:flex;flex-direction:column}
+  main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:28px 24px 40px;display:flex;flex-direction:column}
+  .page{display:none;flex-direction:column;gap:18px;animation:in .35s ease}
+  .page.on{display:flex}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .dark{background:var(--ink);color:#fff}
+  h1,h2{font-family:"Playfair Display SC",serif;font-weight:900;line-height:.95;margin:0}
+  h1{font-size:clamp(54px,16vw,86px)}
+  h2{font-size:clamp(38px,11vw,56px)}
+  .big{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(40px,12vw,60px);line-height:1.05;margin:0}
+  .kicker{font-weight:500;font-size:14px;letter-spacing:.02em;margin:0}
+  p{font-weight:500;font-size:18px;line-height:1.45;margin:0}
+  p.small{font-weight:400;font-size:14px;color:var(--muted)}
+  .red{color:var(--red)}
+  .zh{font-family:"Ma Shan Zheng",serif;font-size:34px;letter-spacing:.05em}
+  .tag{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:11px;letter-spacing:.08em;padding:3px 7px;text-transform:uppercase;vertical-align:middle}
+  .choices{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  button.choice{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 14px;border:2px solid var(--ink);font-size:18px;font-weight:500;background:transparent;color:inherit}
+  .dark button.choice{border-color:#fff}
+  button.choice:hover,button.choice:focus-visible{background:var(--ink);color:#fff}
+  .dark button.choice:hover,.dark button.choice:focus-visible{background:#fff;color:var(--ink)}
+  button.choice .box{width:18px;height:18px;border:2px solid currentColor;flex:none}
+  button.choice .go{margin-left:auto;font-weight:600;font-size:14px;white-space:nowrap}
+  .note{font-size:13px;color:var(--muted);margin:-4px 0 0 0}
+  .dark .note{color:#bbb}
+  .snake{width:100%;height:auto;display:block}
+  .meter{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .bar{display:flex;height:14px;width:100%;border:1.5px solid var(--ink)}
+  .bar span{display:block;height:100%}
+  .split{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .split div{font-size:13px;font-weight:600}
+  .split strong{display:block;font-family:"Playfair Display",serif;font-weight:500;font-size:34px}
+  footer{max-width:560px;margin:0 auto;padding:0 24px 24px;font-size:12px;color:var(--muted)}
+  .dark-page{background:var(--ink);color:#fff;margin:-28px -24px -40px;padding:28px 24px 40px;min-height:100svh}
+</style>
+</head>
+<body>
+<main id="app">
+
+  <!-- cover -->
+  <section class="page on" data-page="cover">
+    <div class="dark-page" style="display:flex;flex-direction:column;gap:22px">
+      <h1>Occam’s<br>Razor</h1>
+      <svg class="snake" data-legs="0" viewBox="0 0 600 160" aria-hidden="true"></svg>
+      <p style="font-size:22px">the simplest explanation is usually the right one. this book explains why and takes you through this deductive process.</p>
+      <div class="choices"><button class="choice" data-go="p2"><span class="box"></span>open the book<span class="go">→ p. 2</span></button></div>
+    </div>
+  </section>
+
+  <!-- p2: the leg idea -->
+  <section class="page" data-page="p2">
+    <h2>A Book About Fewer <span class="red">Legs</span>.</h2>
+    <div class="zh">画蛇添<span class="red">足</span></div>
+    <p>Occam’s razor: when several explanations fit, bet on the one with the fewest assumptions.</p>
+    <p>“Huà shé tiān zú,” or “to draw a snake and add feet,” is a Chinese idiom. In the old fable, painters race to draw a snake. The fastest finishes early, but adds feet and loses. The snake did not need legs.</p>
+    <p><strong>In this book, every unnecessary assumption is represented by a leg added to the snake.</strong> Every possibility draws a certain number of legs on the snake. The fewer legs a story has, the more likely it is.</p>
+    <div class="choices"><button class="choice" data-go="p3"><span class="box"></span>so what happened?<span class="go">→ p. 3</span></button></div>
+  </section>
+
+  <!-- p3: crash -->
+  <section class="page" data-page="p3">
+    <p class="kicker">at 3:07 a.m…</p>
+    <h1 style="font-size:clamp(64px,20vw,96px)">Crash!</h1>
+    <p>a cup fell off the kitchen counter in the middle of the night. three stories could explain it.</p>
+    <p class="small"><span class="tag">1 leg</span> &nbsp;= one extra assumption</p>
+    <p style="font-weight:700;font-size:24px">What knocked it over?</p>
+    <div class="choices">
+      <button class="choice" data-go="p4" data-set="1"><span class="box"></span>an earthquake <span class="tag">+1 leg</span><span class="go">→ p. 4</span></button>
+      <button class="choice" data-go="p6" data-set="1"><span class="box"></span>a burglar <span class="tag">+1 leg</span><span class="go">→ p. 6</span></button>
+      <button class="choice" data-go="p7" data-set="1"><span class="box"></span>the cat <span class="tag">+1 leg</span><span class="go">→ p. 7</span></button>
+    </div>
+    <svg class="snake" data-legs="0" viewBox="0 0 600 160" aria-hidden="true"></svg>
+  </section>
+
+  <!-- p4: earthquake -->
+  <section class="page" data-page="p4">
+    <h2>An Earthquake ?</h2>
+    <p>at 3:07 a.m.? and only the cup fell?</p>
+    <svg class="snake" data-legs="1" viewBox="0 0 600 160" aria-hidden="true"></svg>
+    <p class="small"><span class="tag">1 leg so far</span> &nbsp;a quake hit at 3:07</p>
+    <div class="choices">
+      <button class="choice" data-go="p5" data-path="quake"><span class="box"></span>that must be it!<span class="go">→ p. 5</span></button>
+      <p class="note"><span class="tag">+2 legs (3 total)</span> &nbsp;but it only tipped over your cup and nobody else felt it…</p>
+      <button class="choice" data-go="p3"><span class="box"></span>hmm. let’s think again.<span class="go">→ p. 3</span></button>
+    </div>
+  </section>
+
+  <!-- p6: burglar -->
+  <section class="page" data-page="p6">
+    <h2>A Burglar ?</h2>
+    <p>someone broke in… and took nothing?</p>
+    <svg class="snake" data-legs="1" viewBox="0 0 600 160" aria-hidden="true"></svg>
+    <p class="small"><span class="tag">1 leg so far</span> &nbsp;someone got in unseen</p>
+    <div class="choices">
+      <button class="choice" data-go="p5" data-path="burglar"><span class="box"></span>that must be it!<span class="go">→ p. 5</span></button>
+      <p class="note"><span class="tag">+4 legs (5 total)</span> &nbsp;but they took nothing, left no trace, touched only the cup, and nobody woke up…</p>
+      <button class="choice" data-go="p3"><span class="box"></span>hmm. go back.<span class="go">→ p. 3</span></button>
+    </div>
+  </section>
+
+  <!-- p7: the cat? -->
+  <section class="page" data-page="p7">
+    <h2>The Cat ?</h2>
+    <p>was it even in the kitchen last night?</p>
+    <svg class="snake" data-legs="1" viewBox="0 0 600 160" aria-hidden="true"></svg>
+    <p class="small"><span class="tag">1 leg so far</span> &nbsp;the cat was up at 3 a.m.</p>
+    <div class="choices">
+      <button class="choice" data-go="p8"><span class="box"></span>yes – it sleeps on the counter!<span class="go">→ p. 8</span></button>
+      <p class="note"><span class="tag">+0 legs (1 total)</span> &nbsp;no new legs – a cat on a counter is just a cat.</p>
+      <button class="choice" data-go="p3"><span class="box"></span>no… go back.<span class="go">→ p. 3</span></button>
+    </div>
+  </section>
+
+  <!-- p5: dead end -->
+  <section class="page" data-page="p5">
+    <div class="dark-page" style="display:flex;flex-direction:column;gap:18px">
+      <p class="big" style="color:#fff">a snake does not need this many legs</p>
+      <p style="color:#ddd">every leg represents an assumption. the more assumptions a story needs to happen, the less likely it is.</p>
+      <p class="kicker" id="deadTitle" style="letter-spacing:.08em;text-transform:uppercase;font-weight:700"></p>
+      <svg class="snake" id="deadSnake" data-legs="3" viewBox="0 0 600 160" aria-hidden="true"></svg>
+      <p class="small" id="deadList" style="color:#bbb"></p>
+      <div class="choices"><button class="choice" data-go="p3"><span class="box"></span>start over<span class="go">→ p. 3</span></button></div>
+    </div>
+  </section>
+
+  <!-- p8: the cat. -->
+  <section class="page" data-page="p8">
+    <h2>The Cat.</h2>
+    <p class="big">one leg;<br>that is it.</p>
+    <svg class="snake" data-legs="1" viewBox="0 0 600 160" aria-hidden="true"></svg>
+    <p class="small"><span class="tag">1 leg in total</span> &nbsp;the cat was up at 3 a.m.</p>
+    <div class="choices"><button class="choice" data-go="split"><span class="box"></span>so how sure are we?<span class="go">→</span></button></div>
+  </section>
+
+  <!-- the split + tiebreaker -->
+  <section class="page" data-page="split">
+    <h2>Who Knocked It Over?</h2>
+    <p>if it was one of these three, here’s how the blame splits.</p>
+    <div class="bar" role="img" aria-label="cat 98%, earthquake 1.8%, burglar 0.2%">
+      <span style="width:98%;background:var(--green)"></span><span style="width:1.8%;background:#9bb5a6"></span><span style="width:.2%;background:var(--red)"></span>
+    </div>
+    <div class="split">
+      <div><strong>98%</strong>the cat · 1 leg</div>
+      <div><strong>1.8%</strong>earthquake · 3 legs</div>
+      <div><strong>0.2%</strong>burglar · 5 legs</div>
+    </div>
+    <p class="small">odds are made up, for illustration: multiply each story’s legs, then scale the three to 100%.</p>
+    <p><strong>Occam’s razor doesn’t prove that the simplest story is true.</strong> When two stories fit the same facts, it tells you which one to check first. Hickam’s dictum is the counterweight: the world doesn’t have to be simple, and one new fact, like a broken window, can give the burglar the shortest snake.</p>
+    <div class="choices">
+      <button class="choice" data-go="newfact"><span class="box"></span>add a new fact<span class="go">→</span></button>
+      <button class="choice" data-go="cover"><span class="box"></span>back to the cover<span class="go">↺</span></button>
+    </div>
+  </section>
+
+  <!-- new fact -->
+  <section class="page" data-page="newfact">
+    <p class="kicker">new fact</p>
+    <h2>A Broken Window.</h2>
+    <p>you find glass on the floor and the laptop is gone. now the burglar story doesn’t need to assume anything strange: someone broke in, took something, and bumped the cup on the way out.</p>
+    <svg class="snake" data-legs="1" viewBox="0 0 600 160" aria-hidden="true"></svg>
+    <p class="small"><span class="tag">1 leg</span> &nbsp;someone broke in</p>
+    <p>and the cat? it would need a second story to explain the window. same razor, new answer: <strong>shave the legs off, then look again.</strong></p>
+    <div class="choices"><button class="choice" data-go="cover"><span class="box"></span>start over<span class="go">↺</span></button></div>
+  </section>
+
+</main>
+<footer>Don’t Draw Legs on a Snake · Will Bull · Info Design · FA26</footer>
+
+<script>
+// simple drawn snake with red legs (an original line drawing, not a photo)
+const SNAKE_PATH="M20 92 C 80 40, 140 40, 200 90 S 320 140, 380 90 S 500 40, 560 82";
+function drawSnake(svg, n){
+  const legs=[];
+  const spots=[[95,62],[165,70],[250,112],[300,118],[350,100],[430,66],[490,62]];
+  for(let i=0;i<n && i<spots.length;i++){
+    const [x,y]=spots[i];
+    legs.push(`<path d="M${x} ${y+12} l0 18 m0 0 l-7 8 m7 -8 l7 8" stroke="var(--red)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+  }
+  svg.innerHTML=`
+    <path d="${SNAKE_PATH}" stroke="var(--green)" stroke-width="26" fill="none" stroke-linecap="round"/>
+    <path d="${SNAKE_PATH}" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="3 9" fill="none"/>
+    <ellipse cx="572" cy="80" rx="22" ry="15" fill="var(--green)"/>
+    <circle cx="580" cy="75" r="3" fill="#fff"/>
+    <path d="M594 82 l14 0 l6 -5 m-6 5 l6 5" stroke="var(--red)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${legs.join("")}`;
+}
+document.querySelectorAll("svg.snake").forEach(s=>drawSnake(s, +s.dataset.legs||0));
+
+const PATHS={
+  quake:{title:"earthquake path = 3 legs",legs:3,list:"1. a quake hit at 3:07 · 2. it tipped only your cup · 3. nobody else felt it"},
+  burglar:{title:"burglar path = 5 legs",legs:5,list:"1. got in unseen · 2. took nothing · 3. left no trace · 4. touched only the cup · 5. nobody woke up"}
+};
+function show(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===id));
+  document.body.classList.toggle("dark",id==="cover"||id==="p5");
+  window.scrollTo(0,0);
+  if(history.replaceState) history.replaceState(null,"","#"+id);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-go]"); if(!b) return;
+  if(b.dataset.path){const p=PATHS[b.dataset.path];
+    document.getElementById("deadTitle").textContent=p.title;
+    document.getElementById("deadList").textContent=p.list;
+    drawSnake(document.getElementById("deadSnake"),p.legs);}
+  show(b.dataset.go);
+});
+const start=(location.hash||"").slice(1);
+show(document.querySelector(`.page[data-page="${start}"]`)?start:"cover");
+</script>
+</body>
+</html>
