@@ -3,297 +3,320 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Not So Fast · Don’t Draw Legs on a Snake</title>
-<meta name="description" content="The digital layer of an Occam’s razor booklet and poster: new facts add legs, shave them off, or change nothing.">
+<title>3:07 a.m. · Search the Kitchen</title>
+<meta name="description" content="The digital layer of Don’t Draw Legs on a Snake: search the kitchen, note the clues, and decide what knocked the cup over.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Playfair+Display+SC:wght@900&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --ink:#141312; --red:#c8352b; --green:#38664f; --mint:#8fd1ad; --muted:#5d584f;
-    --wood:url("https://images.unsplash.com/photo-1576092762791-dd9e2220abd1?w=1600&q=70&auto=format&fit=crop");
-    --lined:url("https://images.unsplash.com/photo-1783700697126-8055c3c15baa?w=1000&q=70&auto=format&fit=crop");
-    --stock:url("https://images.unsplash.com/photo-1616410731303-6affae095a0a?w=900&q=70&auto=format&fit=crop");
-    --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.15 0 0 0 0 0.1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
+  :root{--bg:#0b0b0b;--fg:#f4f4f1;--dim:#8c8c86;--accent:#ff5a4e}
   *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%}
-  body{
-    font-family:"Jost",system-ui,sans-serif;color:var(--ink);background:#3a2618;
-  }
-  /* the table stays put behind the scroll (fixed backgrounds stretch on phones, a fixed layer doesn't) */
-  body::before{content:"";position:fixed;inset:0;z-index:-1;
-    background-image:radial-gradient(ellipse at 50% 25%,rgba(255,214,160,.16),transparent 55%),radial-gradient(ellipse at 50% 110%,rgba(0,0,0,.55),transparent 60%),var(--wood);
-    background-size:auto,auto,cover;background-position:center}
-  main{max-width:470px;margin:0 auto;padding:22px 16px 40px;display:flex;flex-direction:column;gap:22px;min-height:100svh}
-  .top{display:flex;justify-content:space-between;color:#f3e7d2;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Jost",system-ui,sans-serif}
+  body{min-height:100svh}
+  header,section,footer{max-width:1100px;margin:0 auto;padding:0 18px}
+  header{padding-top:20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{font-size:clamp(26px,6vw,40px);font-weight:700;margin:0;letter-spacing:-.01em}
+  h2{font-size:22px;margin:0 0 6px}
+  p{margin:0;line-height:1.5}
+  .dim{color:var(--dim)}
+  .kicker{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .btn{background:none;border:1.5px solid var(--fg);min-height:48px;padding:10px 18px;font-size:16px;font-weight:500}
+  .btn:hover:not(:disabled){background:var(--fg);color:var(--bg)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn:focus-visible,.spot:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-  /* ---------- paper ---------- */
-  .lined{position:relative;background:#efe6d4 var(--lined) center/cover;box-shadow:0 2px 2px rgba(0,0,0,.25),0 18px 30px rgba(0,0,0,.45)}
-  .stock{position:relative;background:#e8e2d6 var(--stock) center/cover;box-shadow:0 1px 1px rgba(0,0,0,.25),0 12px 24px rgba(0,0,0,.4)}
-  .ink{position:relative;background-color:#121110;color:#f6f1e6;background-image:var(--noise);background-blend-mode:screen;box-shadow:0 14px 28px rgba(0,0,0,.5)}
-  .tape{position:absolute;width:92px;height:26px;background:rgba(236,226,196,.78) var(--stock) center/300px;background-blend-mode:multiply;opacity:.9;box-shadow:0 1px 2px rgba(0,0,0,.2);z-index:3;
-    clip-path:polygon(2% 8%,10% 0,22% 9%,35% 1%,50% 8%,64% 0,78% 7%,90% 0,100% 9%,98% 92%,88% 100%,74% 91%,60% 100%,46% 92%,31% 100%,18% 92%,6% 100%,0 90%)}
+  /* ---------- the kitchen ---------- */
+  .sceneWrap{position:relative;margin:16px 0 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-color:#444 transparent;border-top:1px solid #222;border-bottom:1px solid #222;transition:opacity .3s}
+  .scene{position:relative;width:100%;min-width:980px;max-width:1200px;margin:0 auto;aspect-ratio:1200/560}
+  .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .scene svg *{vector-effect:non-scaling-stroke}
+  .hintScroll{display:none;font-size:13px;margin-top:8px}
+  @media (max-width:1000px){.hintScroll{display:block}}
+  .spot{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:0;background:none;padding:0;border-radius:50%}
+  .spot i{position:absolute;inset:14px;border:2px solid var(--fg);border-radius:50%;background:var(--bg)}
+  .spot i::after{content:"";position:absolute;inset:-8px;border:1px solid var(--fg);border-radius:50%;opacity:0;animation:ping 2.4s ease-out infinite}
+  .spot:nth-of-type(3n) i::after{animation-delay:.8s} .spot:nth-of-type(3n+1) i::after{animation-delay:1.6s}
+  @keyframes ping{0%{opacity:.7;transform:scale(.6)}80%,100%{opacity:0;transform:scale(1.5)}}
+  .spot.found i{background:var(--fg)} .spot.found i::after,.spot.empty i::after{animation:none}
+  .spot.empty i{border-style:dashed;opacity:.45}
+  .spot .tip{position:absolute;left:50%;top:44px;transform:translateX(-50%);white-space:nowrap;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);pointer-events:none}
 
-  /* ---------- photo prints (pamphlet treatment: b/w, green wash, grain) ---------- */
-  .print{position:relative;margin:0;background:#f4f0e7;padding:8px 8px 32px;box-shadow:0 2px 3px rgba(0,0,0,.3),0 10px 18px rgba(0,0,0,.35)}
-  .print .ph{position:relative;overflow:hidden;background:#222}
-  .print img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15) brightness(1.04)}
-  .print .ph::after{content:"";position:absolute;inset:0;background:rgba(56,102,79,.55);mix-blend-mode:color;pointer-events:none}
-  .print .ph::before{content:"";position:absolute;inset:0;background:var(--noise);mix-blend-mode:overlay;opacity:.8;z-index:1;pointer-events:none}
-  .print figcaption{position:absolute;left:10px;bottom:10px;font-family:"Playfair Display",serif;font-style:italic;font-size:14px;color:#3b3833}
-  .torn{clip-path:polygon(0 0,100% 0,100% 94%,96% 97%,92% 93%,87% 98%,82% 94%,76% 99%,70% 95%,63% 98%,57% 94%,50% 99%,44% 95%,37% 98%,31% 94%,24% 99%,18% 95%,11% 98%,5% 94%,0 97%)}
+  /* ---------- notebook ---------- */
+  .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:18px;padding-bottom:28px}
+  @media (min-width:820px){.panel{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+  .status{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .count{font-size:18px;font-weight:600}
+  .dots{display:flex;gap:6px}
+  .dots b{width:12px;height:12px;border:1.5px solid var(--fg);border-radius:50%}
+  .dots b.on{background:var(--fg)}
+  .latest{border:1.5px solid var(--fg);padding:14px 16px;min-height:86px;display:flex;flex-direction:column;gap:4px}
+  .latest.nothing{border-style:dashed;border-color:#555}
+  .notebook{border-left:1.5px solid #333;padding-left:16px;display:flex;flex-direction:column;gap:10px}
+  .notebook ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+  .notebook li{line-height:1.4}
+  .notebook li span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 
-  h1,.sc{font-family:"Playfair Display SC",serif;font-weight:900;margin:0;line-height:.95}
-  .serif{font-family:"Playfair Display",serif;font-weight:500}
-  p{margin:0;line-height:1.45}
-  .label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-  .on-wood{color:#fbf5ea;text-shadow:0 1px 3px rgba(0,0,0,.75)}
-
-  /* ---------- letter header (after the invitation) ---------- */
-  .letter{padding:22px 22px 26px;display:flex;flex-direction:column;gap:12px;transform:rotate(-.6deg)}
-  .rule{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#3b3833}
-  .rule::before,.rule::after{content:"";flex:1;height:1.5px;background:#3b3833}
-  .meta{display:flex;justify-content:space-between;font-family:"Playfair Display",serif;font-style:italic;font-size:12px;color:#4a463f;padding-right:130px}
-  .double{height:6px;border-top:2px solid #2b2925;border-bottom:1px solid #2b2925}
-  .letter h1{font-size:clamp(46px,14vw,62px);text-align:center;letter-spacing:.01em}
-  .letter .body{font-size:17px;font-weight:500}
-  .letter .aside{font-size:15px;color:var(--red)}
-  .intro-photo{position:absolute;right:-12px;top:-46px;width:122px;transform:rotate(7deg);z-index:2}
-  .intro-photo .ph{height:80px}
-  .letter .rule{margin-right:96px}
-
-  /* ---------- case notes ---------- */
-  .notes{padding:20px 18px 14px;display:flex;flex-direction:column;gap:9px;transform:rotate(-1.2deg)}
-  .row{display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:8px}
-  .row .sc{font-size:15px}
-  .legs{display:flex;gap:3px;min-height:16px;align-items:center;font-size:12px;color:var(--muted)}
-  .row .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-  .bar{grid-column:1/-1;height:5px;background:rgba(0,0,0,.1)}
-  .bar i{display:block;height:100%;background:var(--green);transition:width .6s ease}
-  .row.new{animation:pop .6s ease}
-  @keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-
-  /* ---------- cards ---------- */
-  .table{position:relative;height:420px;perspective:1500px}
-  .stack .stock{position:absolute;inset:16px 6px 0 16px;transform:rotate(4deg)}
-  .stack .stock+.stock{inset:8px 12px 8px 6px;transform:rotate(-3deg)}
-  .card{position:absolute;inset:0 14px 14px 2px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1);transform:rotate(1deg)}
-  .card.deal{animation:deal .6s cubic-bezier(.2,.8,.2,1)}
-  @keyframes deal{from{transform:translate(120%,-40px) rotate(16deg)}to{transform:rotate(1deg)}}
-  .card.flipped{transform:rotate(-1deg) rotateY(180deg)}
-  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;display:flex;flex-direction:column;gap:12px}
-  .back{transform:rotateY(180deg);padding:22px}
-  .front .print{align-self:center;width:88%;transform:rotate(-2.5deg);margin-top:4px;flex:none}
-  .front .print .ph{height:170px}
-  .front .tape{top:-8px;left:50%;margin-left:-46px;transform:rotate(-4deg)}
-  .stamp{align-self:flex-start;border:2px solid var(--red);color:var(--red);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;transform:rotate(-4deg);mix-blend-mode:multiply}
-  .fact{font-size:clamp(21px,6vw,25px);line-height:1.2}
-  .hint{margin-top:auto;font-size:12px;color:var(--muted)}
-  .ledger{display:flex;justify-content:space-between;border-bottom:1px dashed #444;padding-bottom:8px}
-  .ledger b{font-weight:700}
-  .why{font-size:15px;color:#ddd}
-  .bigstamp{align-self:flex-end;margin-top:auto;border:3px solid var(--red);color:#e04a3f;font-family:"Playfair Display SC",serif;font-weight:900;font-size:22px;padding:2px 12px;transform:rotate(-7deg)}
-
-  /* ---------- paper tabs (after "The Map / Ticket") ---------- */
-  .tabs{display:flex;flex-direction:column;margin-top:4px}
-  .tab{position:relative;border:0;min-height:56px;margin-top:-8px;padding:14px 18px 12px;font-size:13px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#2b2925;
-    background-image:var(--stock);background-size:600px;background-blend-mode:multiply;box-shadow:0 -2px 3px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.35);
-    display:flex;align-items:center;gap:14px;transition:transform .15s ease}
-  .tab::before,.tab::after{content:"";flex:1;height:1.5px;background:currentColor;opacity:.75}
-  .tab:first-child{margin-top:0}
-  .tab:nth-child(4n+1){background-color:#b7c9bb} .tab:nth-child(4n+2){background-color:#dba79f}
-  .tab:nth-child(4n+3){background-color:#ece3cf} .tab:nth-child(4n+4){background-color:#c4c0b6}
-  .tab:hover,.tab:focus-visible{transform:translateY(-4px)}
-  .tab:focus-visible,.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  button{font:inherit;cursor:pointer}
-  .go{border:0;min-height:54px;background:var(--ink);background-image:var(--noise);background-blend-mode:screen;color:#fbf5ea;font-size:13px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;box-shadow:0 10px 20px rgba(0,0,0,.45)}
-
-  .verdict{font-size:17px;font-weight:600}
-  .decide-photo{width:76%;align-self:center;transform:rotate(-2deg);margin-bottom:6px}
-  .decide-photo .ph{height:190px}
-  .reveal{padding:26px 22px;display:flex;flex-direction:column;gap:14px;transform:rotate(.8deg)}
-  .reveal .tape{top:-12px;left:50%;margin-left:-46px;transform:rotate(3deg)}
-  .closing{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;font-size:20px;line-height:1.3}
-  footer{max-width:470px;margin:0 auto;padding:0 16px 28px;font-size:11px;line-height:1.6;color:#eadfca;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-  footer a{color:inherit}
+  /* ---------- review + reveal ---------- */
+  .card{border:1.5px solid var(--fg);padding:20px 18px;display:flex;flex-direction:column;gap:14px;margin:18px auto 28px}
+  .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (max-width:520px){.choices{grid-template-columns:1fr}}
+  .legrow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid #2a2a2a}
+  .legrow .who{font-weight:600}
+  .legs{display:flex;gap:3px;align-items:center;min-height:18px;flex-wrap:wrap}
+  .legs small{color:var(--dim);font-size:13px;width:100%}
+  .odds{display:flex;flex-direction:column;gap:6px}
+  .odds div{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;font-size:14px}
+  .odds i{display:block;height:6px;background:var(--fg)}
+  .odds .track{background:#222;height:6px}
+  .tally{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
+  .tally b{font-size:20px;display:block}
+  .hit{color:var(--fg)} .miss{color:var(--accent)}
+  footer{padding:10px 18px 30px;font-size:12px;color:var(--dim)}
   [hidden]{display:none!important}
-  @media (prefers-reduced-motion: reduce){.card,.bar i,.tab{transition:none}.card.deal,.row.new{animation:none}}
+  @media (prefers-reduced-motion: reduce){.spot i::after{animation:none}.sceneWrap{transition:none}}
 </style>
 </head>
 <body>
-<main>
-  <div class="top"><span id="nightLabel">Night 1 of 2</span><span id="stepLabel">Start</span></div>
+<header>
+  <div>
+    <div class="kicker">Don’t draw legs on a snake · the digital layer</div>
+    <h1>3:07 a.m. Search the kitchen.</h1>
+  </div>
+  <div class="kicker" id="nightLabel">Night 1</div>
+</header>
 
-  <!-- intro letter -->
-  <section id="intro" class="lined letter">
-    <figure class="print torn intro-photo"><div class="ph"><img alt="A shattered plate on a concrete floor" src="https://images.unsplash.com/photo-1508935620299-047e0e35fbe3?w=400&q=70&auto=format&fit=crop"></div><figcaption>3:07 a.m.</figcaption></figure>
-    <div class="meta"><span>Case no. 3:07</span><span>The kitchen</span></div>
-    <div class="rule">A new page</div>
-    <h1>Not So Fast.</h1>
-    <div class="double"></div>
-    <p class="body">On the poster, the cat won with one leg: 98% of the blame. But that was before anyone looked around the kitchen.</p>
-    <p class="body" style="font-weight:400">You’ll get three new facts. Each one can add legs, shave them off, or change nothing. Guess what each fact does before you flip it.</p>
-    <p class="aside">The razor tells you where to start. Let’s see if it holds.</p>
-  </section>
+<section id="intro">
+  <p class="dim" style="max-width:720px;margin-top:8px">The cup is on the floor. Tap around the kitchen to look for clues. Some spots hold something, most don’t. When you’ve found every clue, review your notes and decide what knocked it over. No odds until you commit.</p>
+</section>
 
-  <!-- case notes -->
-  <section id="board" class="lined notes" aria-live="polite">
-    <div class="tape" style="top:-12px;left:58%;transform:rotate(4deg)"></div>
-    <div class="label">Case notes · out of 1,000 nights like this</div>
-    <div id="rows"></div>
-  </section>
+<div class="sceneWrap" id="sceneWrap">
+  <div class="scene" id="scene">
+    <svg viewBox="0 0 1200 560" fill="none" stroke="#f4f4f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A line drawing of a kitchen at night">
+      <!-- floor + baseboard -->
+      <path d="M0 500H1200"/><path d="M0 512H1200" opacity=".35"/>
+      <!-- back door -->
+      <rect x="40" y="160" width="130" height="340"/><rect x="58" y="182" width="94" height="110" opacity=".6"/><path d="M105 182V292M58 237H152" opacity=".6"/>
+      <circle cx="150" cy="340" r="6"/>
+      <!-- doormat -->
+      <path d="M32 510 L182 510 L176 524 L38 524 Z" opacity=".8"/><path d="M50 517H165" stroke-dasharray="3 5" opacity=".5"/>
+      <!-- window -->
+      <rect x="220" y="110" width="190" height="170"/><path d="M315 110V280M220 195H410"/><path d="M212 280H418"/>
+      <!-- street outside: lamp + car -->
+      <path d="M250 180V130M250 130H264M264 130v6" opacity=".5"/>
+      <path d="M278 176c4-10 10-14 22-14h20c12 0 18 4 24 14h10v12H272v-12z" opacity=".55"/><circle cx="290" cy="190" r="4" opacity=".55"/><circle cx="338" cy="190" r="4" opacity=".55"/>
+      <!-- screen corner -->
+      <path d="M372 236l30 34M384 232l22 26" opacity=".45"/>
+      <!-- counter -->
+      <path d="M200 330H820"/><path d="M200 342H820"/>
+      <rect x="205" y="342" width="610" height="158"/><path d="M357 342V500M510 342V500M662 342V500"/>
+      <path d="M340 410v20M372 410v20M494 410v20M526 410v20M646 410v20M678 410v20" opacity=".7"/>
+      <!-- laptop spot: charger cable -->
+      <path d="M258 330c10-8 30-6 44-2s34 4 44-2" opacity=".85"/><rect x="246" y="322" width="16" height="8" rx="2"/>
+      <!-- cat hair tufts -->
+      <path d="M455 328c3-5 6-5 8 0M466 327c2-4 5-4 7 0M478 328c3-5 6-5 8 0" opacity=".85"/>
+      <!-- treat jar -->
+      <rect x="544" y="282" width="34" height="48" rx="6"/><path d="M548 282c0-8 26-8 26 0"/><path d="M552 300h18" opacity=".5"/>
+      <!-- upper cabinets -->
+      <rect x="440" y="70" width="210" height="140"/><path d="M545 70V210"/><path d="M530 186v12M560 186v12"/>
+      <!-- picture frame -->
+      <g transform="rotate(4 735 160)"><rect x="690" y="110" width="90" height="100"/><rect x="702" y="122" width="66" height="76" opacity=".5"/><path d="M710 186l16-22 14 14 10-10 12 18" opacity=".5"/></g>
+      <!-- shelf with jars -->
+      <path d="M560 240H800"/><path d="M575 240l-4 14M785 240l4 14" opacity=".6"/>
+      <rect x="610" y="212" width="16" height="28" rx="3"/><rect x="636" y="216" width="16" height="24" rx="3"/>
+      <rect x="682" y="214" width="16" height="26" rx="3"/><rect x="724" y="216" width="16" height="24" rx="3"/>
+      <!-- the cup: shards on the floor -->
+      <path d="M760 494l12-8 6 10zM788 496l10-12 8 14zM744 498l8-5 3 6z"/><path d="M770 470c4 6 2 12-2 16" opacity=".4" stroke-dasharray="2 4"/>
+      <!-- spilled water -->
+      <path d="M640 506c30-6 80-6 110 0s20 10-30 10-110 0-80-10z" opacity=".5"/>
+      <!-- fridge -->
+      <rect x="840" y="100" width="130" height="400" rx="6"/><path d="M840 230H970"/><path d="M955 150v50M955 260v80"/>
+      <!-- table + phone -->
+      <path d="M990 380H1110"/><path d="M1000 380V500M1100 380V500"/><path d="M996 392H1104" opacity=".5"/>
+      <rect x="1030" y="370" width="26" height="10" rx="2"/>
+      <!-- cat bowl under table -->
+      <path d="M1030 500c0-10 30-10 30 0"/>
+      <!-- hallway + bedroom door -->
+      <path d="M1130 100V500"/><rect x="1140" y="160" width="60" height="340" opacity=".9"/><circle cx="1150" cy="340" r="4"/>
+    </svg>
+  </div>
+</div>
+<section><p class="hintScroll dim">← drag the kitchen sideways to see all of it →</p></section>
 
-  <!-- the table -->
-  <section id="tableWrap" hidden>
-    <div class="table">
-      <div class="stack"><div class="stock"></div><div class="stock"></div></div>
-      <div class="card" id="card">
-        <div class="face stock front">
-          <figure class="print torn"><div class="tape"></div><div class="ph"><img id="factImg" alt=""></div><figcaption id="factCap"></figcaption></figure>
-          <span class="stamp" id="kind">New fact</span>
-          <p class="serif fact" id="factText"></p>
-          <span class="hint" id="factHint"></span>
-        </div>
-        <div class="face ink back" id="back"></div>
-      </div>
+<section class="panel" id="panel">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="status"><span class="count" id="count">0 of 0 clues found</span><span class="dots" id="dots"></span></div>
+    <div class="latest nothing" id="latest" aria-live="polite"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="reviewBtn" disabled>Review clues</button>
+      <button class="btn" id="rerollBtn">New night</button>
     </div>
-  </section>
+  </div>
+  <div class="notebook">
+    <div class="kicker">Notebook</div>
+    <ol id="notes"></ol>
+    <p class="dim" id="emptyNote">Nothing noted yet.</p>
+  </div>
+</section>
 
-  <section id="guess" hidden>
-    <p class="on-wood" style="font-weight:600;margin-bottom:12px">Which story does this help?</p>
-    <div class="tabs" id="guessBtns"></div>
-  </section>
+<section id="review" hidden>
+  <div class="card">
+    <div class="kicker" id="reviewKicker">Your notes</div>
+    <ol id="reviewList" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:17px"></ol>
+    <h2 style="margin-top:6px">What knocked the cup over?</h2>
+    <div class="choices" id="choices"></div>
+    <button class="btn" id="backBtn" style="align-self:flex-start">Back to the kitchen</button>
+  </div>
+</section>
 
-  <section id="after" hidden style="display:flex;flex-direction:column;gap:14px">
-    <p class="on-wood verdict" id="verdict"></p>
-    <button class="go" id="nextBtn">Next fact</button>
-  </section>
+<section id="reveal" hidden>
+  <div class="card">
+    <div class="kicker" id="revKicker">What happened</div>
+    <h2 id="revHead"></h2>
+    <p id="revText"></p>
+    <p id="revPick" style="font-weight:600"></p>
+    <div>
+      <div class="kicker" style="margin-bottom:6px">Count the legs · every clue a story can’t explain is a leg</div>
+      <div id="legRows"></div>
+      <p id="razorLine" style="margin-top:10px"></p>
+    </div>
+    <div>
+      <div class="kicker" style="margin-bottom:8px">The real odds · out of 1,000 nights with this exact kitchen</div>
+      <div class="odds" id="odds"></div>
+    </div>
+    <div class="tally" id="tally"></div>
+    <p class="dim">The razor tells you where to look first. Usually it’s right. Play enough nights and you’ll watch it miss.</p>
+    <button class="btn" id="nextNight" style="align-self:flex-start">Next night</button>
+  </div>
+</section>
 
-  <section id="decide" hidden style="display:flex;flex-direction:column;gap:12px">
-    <figure class="print decide-photo"><div class="ph"><img alt="Two hands holding out a blank card over a dark wooden table" src="https://images.unsplash.com/photo-1510192111633-a6807b90a8f1?w=600&q=70&auto=format&fit=crop"></div><figcaption>your call</figcaption></figure>
-    <p class="on-wood sc" style="font-size:30px;text-align:center">So, What Knocked It Over?</p>
-    <div class="tabs" id="decideBtns"></div>
-  </section>
-
-  <section id="reveal" class="lined reveal" hidden>
-    <div class="tape"></div>
-    <span class="stamp" id="nightName"></span>
-    <p class="sc" style="font-size:36px" id="truthHead"></p>
-    <div class="double"></div>
-    <p style="font-size:17px;font-weight:500" id="truthText"></p>
-    <p style="font-size:15px;color:#4a463f" id="pickText"></p>
-    <p class="closing">The razor tells you where to look first. The evidence tells you when to stop.</p>
-  </section>
-
-  <button class="go" id="startBtn">Deal the first fact</button>
-  <button class="go" id="againBtn" hidden>Play another night</button>
-</main>
-<footer>
-  Don’t Draw Legs on a Snake · the digital layer · Will Bull · Info Design · FA26 · odds are made up, for illustration.<br>
-  Photos on <a href="https://unsplash.com">Unsplash</a> by Nathan Dumlao, Umut Hasanoglu, Kiwihug, CHUTTERSNAP, Megan Watson, Hannah Troupe, Misha Kliap, Jamie Street, Mathias Reding, Nicolas Ladino Silva, Patrick von der Wehd and Beres Ioan.
-</footer>
+<footer>Don’t Draw Legs on a Snake · Will Bull · Info Design · FA26 · odds are made up, for illustration.</footer>
 
 <script>
-const U=id=>`https://images.unsplash.com/${id}?w=700&q=70&auto=format&fit=crop`;
-const IMG={
-  phone:[U("photo-1514464750060-00e6e34c8b8c"),"A phone lock screen with notifications"],
-  windows:[U("photo-1725785218870-b41365703511"),"An apartment building with lit windows at night"],
-  paws:[U("photo-1766861437006-ad991e1050fe"),"Small paw prints"],
-  bedroom:[U("photo-1774582388622-674315229274"),"A closed wooden door in a dark room"],
-  door:[U("photo-1535556572967-276cd0ad5cba"),"An open door"],
-  car:[U("photo-1666032956671-5cc9a6bcf7a4"),"A car under a streetlamp at night"]
+/* ---------------- model ---------------- */
+const STORIES=["cat","quake","burglar","combo"];
+const NAME={cat:"The cat",quake:"An earthquake",burglar:"A burglar",combo:"Quake + cat"};
+const SHORT={cat:"Cat",quake:"Quake",burglar:"Burglar",combo:"Quake + cat"};
+const BASE={cat:1,quake:1,burglar:1,combo:2};          // legs each story needs before any clue
+const PRIOR={cat:.55,quake:.15,burglar:.15,combo:.15};  // how often each happens (illustrative)
+const TRUTH={
+  cat:["It was the cat.","The cat was up, jumped on the counter and swept the cup off with its tail."],
+  quake:["It was an earthquake.","A small tremor rattled the kitchen and walked the cup off the edge."],
+  burglar:["It was a burglar.","Someone came in, took what they wanted, and bumped the cup on the way out."],
+  combo:["It was both.","A tremor nudged the cup to the edge, and the cat finished the job. Hickam’s dictum: sometimes it really is two things."]
 };
-const LEG='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 1v9M5 10l-4 5M5 10l4 5" stroke="#c8352b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-const NAMES={cat:"The Cat",quake:"Earthquake",burglar:"Burglar",combo:"Quake + Cat"};
-const HELPS={cat:"the cat",quake:"the quake",burglar:"the burglar",none:"none of them"};
-const W0={cat:.98,quake:.018,burglar:.002}, L0={cat:1,quake:3,burglar:5};
-
-const NIGHTS=[
- {name:"A Hickam night",truth:"combo",head:"It Was Both.",
-  text:"A small tremor nudged the cup to the edge, and the cat finished the job. Two causes, both real. Hickam’s dictum: sometimes the answer really is two things.",
-  cards:[
-   {img:"phone",cap:"3:06 a.m.",kind:"on record",text:"Your phone shows a quake alert: M3.1 at 3:06 a.m.",d:{quake:-1},helps:"quake",why:"A quake really happened. That leg is a fact now, so it comes off."},
-   {img:"windows",cap:"next door",kind:"heard",text:"Your neighbor texts: “did you feel that??”",d:{quake:-1},helps:"quake",why:"“Nobody else felt it” was wrong. Another leg shaved."},
-   {img:"paws",cap:"by the counter",kind:"seen",text:"There’s water on the floor, and in it, paw prints.",d:{cat:-1},helps:"cat",unlock:true,stamp:"New Snake",why:"The cat was up too. Two stories now fit the facts, so a fourth snake appears: quake + cat."}]},
- {name:"A loud night",truth:"burglar",head:"It Was a Burglar.",
-  text:"Someone came in through the back door, took the laptop, and bumped the cup on the way out. The razor pointed at the cat first, and the evidence corrected it.",
-  cards:[
-   {img:"bedroom",cap:"all night",kind:"on record",text:"The cat was shut in the bedroom all night.",d:{cat:2},helps:"none",why:"Now the cat story needs the cat to get out and back in. Two new legs."},
-   {img:"door",cap:"the back door",kind:"seen",text:"The back door is unlocked and the laptop is gone.",d:{burglar:-3},helps:"burglar",stamp:"Shaved",why:"The burglar story suddenly needs almost nothing. Three legs shaved."},
-   {img:"car",cap:"3:05 a.m.",kind:"heard",text:"A car alarm went off at 3:05.",d:{},helps:"none",stamp:"Red Herring",why:"Not every fact is a leg. This one changes nothing."}]}
+// L = chance the clue shows up if that story is true. A found clue with L < 0.2 for a story is one that story can’t explain: a leg.
+const SPOTS=[
+ {id:"door",   x:150, y:340, tip:"back door",   yes:"The back door is unlocked.",                         no:"The back door is locked.",              L:{cat:.10,quake:.10,burglar:.85,combo:.10}},
+ {id:"mat",    x:105, y:517, tip:"doormat",     yes:"A muddy shoe print on the mat.",                    no:"The mat is clean.",                     L:{cat:.10,quake:.10,burglar:.50,combo:.10}},
+ {id:"street", x:310, y:160, tip:"outside",     yes:"A car alarm went off outside around 3:05.",         no:"A quiet street.",                       L:{cat:.20,quake:.20,burglar:.25,combo:.20}},
+ {id:"screen", x:388, y:250, tip:"window",      yes:"The window screen is pushed in.",                   no:"Window shut, screen intact.",           L:{cat:.03,quake:.05,burglar:.45,combo:.03}},
+ {id:"laptop", x:300, y:314, tip:"laptop spot", yes:"The laptop is gone. Only the charger is left.",     no:"The laptop is on its charger.",         L:{cat:.02,quake:.02,burglar:.60,combo:.02}},
+ {id:"hair",   x:470, y:312, tip:"counter",     yes:"Fresh cat hair on the counter, right by the edge.", no:"The counter is clean.",                  L:{cat:.70,quake:.10,burglar:.10,combo:.60}},
+ {id:"treats", x:561, y:266, tip:"treat jar",   yes:"The cat-treat jar lid is knocked off.",             no:"The treat jar is closed.",              L:{cat:.45,quake:.10,burglar:.05,combo:.40}},
+ {id:"shelf",  x:690, y:196, tip:"shelf",       yes:"Two spice jars have tipped over on the shelf.",     no:"The spice jars are standing in a row.", L:{cat:.20,quake:.65,burglar:.10,combo:.65}},
+ {id:"frame",  x:735, y:94,  tip:"picture",     yes:"The picture frame is hanging crooked.",             no:"The frame hangs straight.",             L:{cat:.08,quake:.70,burglar:.15,combo:.70}},
+ {id:"paws",   x:690, y:528, tip:"floor",       yes:"Paw prints in the spilled water.",                  no:"Water and shards. No prints.",          L:{cat:.80,quake:.05,burglar:.10,combo:.80}},
+ {id:"phone",  x:1043,y:352, tip:"phone",       yes:"Quake alert on your phone: M3.1 at 3:06 a.m.",      no:"No alerts. Just the time: 3:07.",       L:{cat:.03,quake:.90,burglar:.03,combo:.90}},
+ {id:"bedroom",x:1170,y:300, tip:"bedroom",     yes:"The bedroom door is shut. The cat was in there all night.", no:"The bedroom door is open.",     L:{cat:.03,quake:.30,burglar:.30,combo:.03}}
 ];
-Object.values(IMG).forEach(([s])=>{const i=new Image();i.src=s;});
+const MISS=0.2;
+const LEG='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 1v9M5 10l-4 5M5 10l4 5" stroke="#ff5a4e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 
-const S={night:0,i:0,flipped:0};
+/* ---------------- state ---------------- */
 const $=id=>document.getElementById(id);
+const S={night:0,truth:null,active:new Set(),checked:new Set(),found:[],tally:{played:0,you:0,razor:0}};
 
-function legsAfter(n){
-  const L={cat:1,quake:3,burglar:5,combo:null};
-  NIGHTS[S.night].cards.slice(0,n).forEach(c=>{for(const k in c.d)L[k]=Math.max(0,L[k]+c.d[k]); if(c.unlock)L.combo=0;});
-  return L;
+function pick(weights){let r=Math.random(),acc=0;for(const k in weights){acc+=weights[k];if(r<acc)return k;}return Object.keys(weights)[0];}
+function newNight(){
+  let truth,active;
+  for(let tries=0;tries<500;tries++){
+    truth=pick(PRIOR);
+    active=SPOTS.filter(s=>Math.random()<s.L[truth]).map(s=>s.id);
+    if(active.length>=2&&active.length<=5)break;
+  }
+  S.night++; S.truth=truth; S.active=new Set(active); S.checked=new Set(); S.found=[];
+  $("nightLabel").textContent="Night "+S.night;
+  drawSpots(); updatePanel();
+  $("latest").className="latest nothing";
+  $("latest").innerHTML='<span class="kicker">Tap a circle</span><p class="dim">Twelve spots to check. Tonight, '+S.active.size+' of them hold a clue.</p>';
+  show("panel");
 }
-function storyIds(L){return ["cat","quake","burglar"].concat(L.combo===null?[]:["combo"]);}
-function renderBoard(){
-  const L=legsAfter(S.flipped), ids=storyIds(L);
-  const wOf=id=>W0[id]*Math.pow(5,L0[id]-L[id]);
-  const w=ids.map(id=>id==="combo"?wOf("cat")*1.1:wOf(id)), tot=w.reduce((a,b)=>a+b,0);
-  const n=w.map(x=>Math.round(1000*x/tot)); n[n.indexOf(Math.max(...n))]+=1000-n.reduce((a,b)=>a+b,0);
-  const rows=$("rows");
-  ids.forEach((id,k)=>{
-    let r=rows.querySelector(`[data-id="${id}"]`);
-    if(!r){r=document.createElement("div");r.className="row"+(id==="combo"?" new":"");r.dataset.id=id;
-      r.innerHTML=`<span class="sc">${NAMES[id]}</span><span class="legs"></span><span class="n"></span><span class="bar"><i></i></span>`;rows.appendChild(r);}
-    r.querySelector(".legs").innerHTML=L[id]===0?"no legs":LEG.repeat(L[id]);
-    r.querySelector(".n").textContent=n[k];
-    r.querySelector(".bar i").style.width=(n[k]/10)+"%";
-    r.setAttribute("aria-label",`${NAMES[id]}: ${L[id]} leg${L[id]===1?"":"s"}, ${n[k]} of 1,000 nights`);
+
+/* ---------------- kitchen ---------------- */
+function drawSpots(){
+  const sc=$("scene"); sc.querySelectorAll(".spot").forEach(b=>b.remove());
+  SPOTS.forEach(s=>{
+    const b=document.createElement("button"); b.className="spot"; b.dataset.id=s.id;
+    b.style.left=(s.x/1200*100)+"%"; b.style.top=(s.y/560*100)+"%";
+    b.setAttribute("aria-label","Look at the "+s.tip);
+    b.innerHTML='<i></i><span class="tip">'+s.tip+'</span>';
+    b.onclick=()=>look(s,b); sc.appendChild(b);
   });
-  rows.querySelectorAll(".row").forEach(r=>{if(!ids.includes(r.dataset.id))r.remove();});
 }
-function show(ids){["intro","tableWrap","guess","after","decide","reveal","startBtn","againBtn"].forEach(x=>$(x).hidden=!ids.includes(x));}
-function labels(step){$("nightLabel").textContent=`Night ${S.night+1} of ${NIGHTS.length}`;$("stepLabel").textContent=step;}
-function tabs(el,items,fn){el.innerHTML="";items.forEach(([id,l])=>{const b=document.createElement("button");b.className="tab";b.textContent=l;b.onclick=()=>fn(id);el.appendChild(b);});}
+function look(s,b){
+  if($("panel").hidden)return;
+  const hit=S.active.has(s.id), first=!S.checked.has(s.id);
+  S.checked.add(s.id);
+  b.classList.add(hit?"found":"empty"); b.setAttribute("aria-label",(hit?"Clue found at the ":"Nothing at the ")+s.tip);
+  if(hit&&first)S.found.push(s);
+  const L=$("latest");
+  L.className="latest"+(hit?"":" nothing");
+  L.innerHTML='<span class="kicker">'+s.tip+(hit?" · noted":" · nothing unusual")+'</span><p style="font-size:18px">'+(hit?s.yes:s.no)+'</p>';
+  updatePanel();
+}
+function updatePanel(){
+  const n=S.found.length, t=S.active.size;
+  $("count").textContent=n===t&&t>0?"All "+t+" clues found":n+" of "+t+" clues found";
+  $("dots").innerHTML=Array.from({length:t},(_,i)=>'<b class="'+(i<n?"on":"")+'"></b>').join("");
+  $("notes").innerHTML=S.found.map(s=>'<li><span>'+s.tip+'</span>'+s.yes+'</li>').join("");
+  $("emptyNote").hidden=n>0;
+  $("reviewBtn").disabled=n<t;
+}
 
-function deal(){
-  const c=NIGHTS[S.night].cards[S.i], card=$("card");
-  card.classList.remove("flipped","deal"); void card.offsetWidth; card.classList.add("deal");
-  const [src,alt]=IMG[c.img]; $("factImg").src=src; $("factImg").alt=alt; $("factCap").textContent=c.cap;
-  $("kind").textContent="New fact · "+c.kind; $("factText").textContent=c.text;
-  $("factHint").textContent=`fact ${S.i+1} of ${NIGHTS[S.night].cards.length}`;
-  tabs($("guessBtns"),[["cat","The cat"],["quake","The quake"],["burglar","The burglar"],["none","None of them"]],flip);
-  labels(`Fact ${S.i+1} of ${NIGHTS[S.night].cards.length}`); show(["tableWrap","guess"]);
+/* ---------------- review + reveal ---------------- */
+function show(which){
+  $("panel").hidden=which!=="panel"; $("review").hidden=which!=="review"; $("reveal").hidden=which!=="reveal";
+  $("sceneWrap").style.opacity=which==="panel"?1:.35; $("sceneWrap").style.pointerEvents=which==="panel"?"auto":"none";
 }
-function flip(g){
-  const N=NIGHTS[S.night],c=N.cards[S.i];
-  const rows=["cat","quake","burglar"].map(id=>{const v=c.d[id]||0;
-    const t=v===0?"no change":(v<0?`−${-v} leg${v===-1?"":"s"}`:`+${v} leg${v===1?"":"s"}`);
-    const col=v<0?"var(--mint)":(v>0?"#ff6b5f":"#9a958c");
-    return `<div class="ledger"><span class="sc">${NAMES[id]}</span><b style="color:${col}">${t}</b></div>`;}).join("");
-  $("back").innerHTML=`<span class="label" style="color:#b9b3a7">${c.text}</span>${rows}<p class="why">${c.why}</p>${c.stamp?`<span class="bigstamp">${c.stamp}</span>`:""}`;
-  $("card").classList.add("flipped");
-  S.flipped=S.i+1; renderBoard();
-  $("verdict").textContent=g===c.helps?"You called it.":`Not quite. It helps ${HELPS[c.helps]}.`;
-  $("nextBtn").textContent=S.i>=N.cards.length-1?"Make your call":"Next fact";
-  show(["tableWrap","after"]); $("nextBtn").focus({preventScroll:true});
-}
-$("nextBtn").onclick=()=>{
-  const N=NIGHTS[S.night];
-  if(S.i<N.cards.length-1){S.i++;deal();return;}
-  tabs($("decideBtns"),storyIds(legsAfter(N.cards.length)).map(id=>[id,NAMES[id]]),reveal);
-  labels("Decide"); show(["decide"]); window.scrollTo({top:0,behavior:"smooth"});
+$("reviewBtn").onclick=()=>{
+  const nothing=S.checked.size-S.found.length;
+  $("reviewKicker").textContent="Your notes · "+S.found.length+" clues"+(nothing?" · "+nothing+" spot"+(nothing===1?"":"s")+" with nothing":"");
+  $("reviewList").innerHTML=S.found.map(s=>'<li>'+s.yes+'</li>').join("");
+  $("choices").innerHTML="";
+  STORIES.forEach(k=>{const b=document.createElement("button");b.className="btn";b.textContent=NAME[k];b.onclick=()=>reveal(k);$("choices").appendChild(b);});
+  show("review"); $("review").scrollIntoView({behavior:"smooth",block:"start"});
 };
-function reveal(pick){
-  const N=NIGHTS[S.night];
-  $("nightName").textContent=N.name; $("truthHead").textContent=N.head; $("truthText").textContent=N.text;
-  $("pickText").textContent=pick===N.truth?`You picked ${NAMES[pick].toLowerCase()}. The evidence agreed.`:`You picked ${NAMES[pick].toLowerCase()}. Fewest legs was a good place to start, but the facts had the last word.`;
-  labels("Reveal"); $("board").hidden=true; show(["reveal","againBtn"]); window.scrollTo({top:0,behavior:"smooth"});
+$("backBtn").onclick=()=>show("panel");
+$("rerollBtn").onclick=newNight;
+$("nextNight").onclick=()=>{newNight();window.scrollTo({top:0,behavior:"smooth"});};
+
+function reveal(choice){
+  const truth=S.truth;
+  const legs={}, why={};
+  STORIES.forEach(k=>{const bad=S.found.filter(s=>s.L[k]<MISS); legs[k]=BASE[k]+bad.length; why[k]=bad.map(s=>s.tip);});
+  const min=Math.min(...STORIES.map(k=>legs[k])), razor=STORIES.filter(k=>legs[k]===min);
+  // the real odds, given the whole kitchen (every spot, clue or not)
+  const w={}; STORIES.forEach(k=>{let p=PRIOR[k];SPOTS.forEach(s=>{p*=S.active.has(s.id)?s.L[k]:(1-s.L[k]);});w[k]=p;});
+  const tot=STORIES.reduce((a,k)=>a+w[k],0), odds={}; STORIES.forEach(k=>odds[k]=Math.round(1000*w[k]/tot));
+  const top=STORIES.reduce((a,k)=>odds[k]>odds[a]?k:a,"cat"); odds[top]+=1000-STORIES.reduce((a,k)=>a+odds[k],0);
+
+  const youRight=choice===truth, razorRight=razor.length===1&&razor[0]===truth;
+  S.tally.played++; if(youRight)S.tally.you++; if(razorRight)S.tally.razor++;
+
+  $("revKicker").textContent="Night "+S.night+" · what happened";
+  $("revHead").textContent=TRUTH[truth][0]; $("revText").textContent=TRUTH[truth][1];
+  $("revPick").innerHTML='You said: '+NAME[choice].toLowerCase()+'. <span class="'+(youRight?"hit":"miss")+'">'+(youRight?"Right.":"Not this time.")+'</span>';
+  $("legRows").innerHTML=STORIES.map(k=>'<div class="legrow"><span class="who">'+SHORT[k]+'</span><span class="legs">'+LEG.repeat(legs[k])+'<small>'+(BASE[k]>1?"starts with 2 legs (two causes)":"starts with 1 leg")+(why[k].length?" · can’t explain: "+why[k].join(", "):"")+'</small></span></div>').join("");
+  $("razorLine").innerHTML=razor.length===1
+    ? 'The razor picks <b>'+SHORT[razor[0]].toLowerCase()+'</b> ('+min+' leg'+(min===1?'':'s')+'). <span class="'+(razorRight?"hit":"miss")+'">'+(razorRight?"It was right.":"It missed tonight.")+'</span>'
+    : 'A tie at '+min+' legs: '+razor.map(k=>SHORT[k].toLowerCase()).join(" and ")+'. The razor can’t break it, so the evidence has to.';
+  $("odds").innerHTML=STORIES.map(k=>'<div><span>'+SHORT[k]+'</span><span class="track"><i style="width:'+(odds[k]/10)+'%"></i></span><span style="text-align:right">'+odds[k]+'</span></div>').join("");
+  $("tally").innerHTML='<span><b>'+S.tally.played+'</b>nights</span><span><b>'+S.tally.you+'</b>you were right</span><span><b>'+S.tally.razor+'</b>the razor was right</span>';
+  show("reveal"); $("reveal").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function start(n){S.night=n;S.i=0;S.flipped=0;$("rows").innerHTML="";$("board").hidden=false;renderBoard();labels("Start");show(["intro","startBtn"]);}
-$("startBtn").onclick=deal;
-$("againBtn").onclick=()=>{start((S.night+1)%NIGHTS.length);window.scrollTo({top:0});};
-start(0);
+
+newNight();
 </script>
 </body>
 </html>
