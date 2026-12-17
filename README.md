@@ -1,6 +1,6 @@
 # Don’t Draw Legs on a Snake
 
-A tiny choose-your-own-adventure about Occam’s razor: every assumption is a leg.
+The digital layer of the Occam’s razor booklet and poster: new facts add legs, shave them off, or change nothing.
 
 Live at https://wbgrimm.github.io/fewer-legs/
 
